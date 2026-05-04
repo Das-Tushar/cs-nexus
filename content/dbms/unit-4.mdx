@@ -1,0 +1,74 @@
+---
+course: dbms
+unit: 4
+status: published
+---
+
+# Unit 4: Database Design and Normalization
+
+A database is only as good as its logical design. Poorly designed databases suffer from "data anomalies" – terrifying situations where updating or deleting a piece of data causes silent, irreversible corruption across the system. Normalization is the formal, scientific process of organizing data into tables to eliminate redundancy and prevent these anomalies.
+
+## Beginner
+
+Imagine you are hired to build a system for a university. You decide to keep it simple and store everything in one massive spreadsheet/table called `UniversityData`. The columns are: `Student_ID`, `Student_Name`, `Student_Major`, `Course_ID`, `Course_Name`, and `Professor_Name`.
+
+### The Problem: Data Anomalies
+If you store everything in one giant table, three terrible things happen, known as anomalies:
+
+1.  **Insertion Anomaly (Blocked from adding data):** A new professor, "Dr. Turing", joins the university, but they haven't been assigned a course or a student yet. You cannot add Dr. Turing to the database because the `Student_ID` column (which is likely the primary key of this massive table) would be blank (NULL). A primary key cannot be NULL. You are mathematically blocked from inserting valid data about the professor.
+2.  **Update Anomaly (Data Corruption):** "Professor Smith" gets married and changes their name to "Professor Jones". Because Smith teaches 500 students, "Smith" is written exactly 500 times in your massive table (once for each student taking their class). You must run an update to change all 500 rows. If the server crashes or loses power after updating only 250 rows, your database is now corrupted. Who is teaching the other 250 students? Smith or Jones? The database no longer knows the truth.
+3.  **Deletion Anomaly (Accidental data loss):** A student drops their only course, so you delete their row from the table. However, this student was the *only* person enrolled in "Advanced Robotics" taught by "Professor Lee". By deleting the student's row, you accidentally deleted the entire record of the course existing and the professor existing!
+
+### The Solution: Normalization
+Normalization solves this by breaking the massive table down into smaller, focused tables: `Students`, `Courses`, and `Professors`, and linking them together with IDs (Foreign Keys). 
+*   If you update a Professor's name, you update it in exactly *one* place (the `Professors` table). 
+*   If a student drops a course, you only sever the link (delete the row in an `Enrollments` table); the Professor and Course data remain perfectly intact in their respective tables.
+
+## Intermediate
+
+Normalization is guided by mathematical rules called "Normal Forms" (NF). You must progress through them sequentially. A table cannot be in 2NF unless it is already in 1NF. 
+
+Let's walk through the normalization process.
+
+### First Normal Form (1NF)
+**Rule:** Every column must hold atomic (indivisible) values, and there can be no repeating groups or arrays.
+*   *Violation:* A `Student` table has a `Phone_Numbers` column containing `"555-1234, 555-9876"`. 
+*   *Why it's bad:* How do you write a SQL query to search for students with the area code "555"? You can't easily, because multiple numbers are trapped in one string.
+*   *Fix:* You cannot store multiple values in one cell. You must create a separate `Student_Phones` table. It will have `Student_ID` and `Phone_Number`. If a student has two phones, they get two rows in this new table.
+
+### Second Normal Form (2NF)
+**Rule:** The table must be in 1NF, AND it must not have any "Partial Dependencies".
+*   *Concept:* This rule **only applies** if your table has a Composite Primary Key (a primary key made of multiple columns, e.g., `StudentID` + `CourseID` to represent an enrollment). A partial dependency occurs if a non-key attribute depends on *only part* of the composite primary key.
+*   *Violation:* An `Enrollments` table has the Primary Key (`StudentID`, `CourseID`). It also has columns `Grade` and `Course_Name`. 
+    *   Does `Grade` depend on both? Yes, a grade is for a specific student in a specific course.
+    *   Does `Course_Name` depend on both? No. `Course_Name` depends *only* on `CourseID`. It has nothing to do with the `StudentID`. This is a partial dependency.
+*   *Fix:* Remove `Course_Name` and put it in its own `Courses` table where `CourseID` is the sole primary key. The `Enrollments` table should only keep `StudentID`, `CourseID`, and `Grade`.
+
+### Third Normal Form (3NF)
+**Rule:** The table must be in 2NF, AND it must not have any "Transitive Dependencies".
+*   *Concept:* "Transitive" means A dictates B, and B dictates C. Therefore, A transitively dictates C. In 3NF, every non-key column must depend *only* on the Primary Key, and nothing else. As database engineers say: "The key, the whole key, and nothing but the key, so help me Codd."
+*   *Violation:* A `Tournament_Winners` table has `Winner_ID` (Primary Key), `Winner_Date_of_Birth`, and `Winner_Zodiac_Sign`. 
+    *   `Winner_ID` uniquely identifies the person, and therefore determines their `Date_of_Birth`.
+    *   However, the `Date_of_Birth` mathematically determines the `Zodiac_Sign`. 
+    *   Thus, `Zodiac_Sign` is transitively dependent on the Primary Key. It depends on a non-key attribute.
+*   *Fix:* Remove `Zodiac_Sign`. If you need to know the zodiac sign, you should calculate it dynamically in your application logic or join to a separate `Zodiac_Dates` reference table.
+
+## Advanced
+
+While 3NF is usually sufficient for 95% of business applications, specialized edge cases require even stricter normal forms to guarantee absolute data integrity.
+
+### Boyce-Codd Normal Form (BCNF)
+BCNF is a slightly stronger, stricter version of 3NF. 
+*   **Rule:** For every non-trivial functional dependency $X \rightarrow Y$, $X$ must be a superkey.
+*   *The Edge Case:* BCNF only comes into play when a table has *overlapping composite candidate keys*. 
+*   In standard 3NF, a non-key attribute cannot determine a key attribute. But what if a part of one candidate key determines a part of *another* candidate key? 3NF technically allows this, but it can still cause anomalies. BCNF strictly forbids it, ensuring absolute logical purity.
+
+### Denormalization: Breaking the Rules for Performance
+Normalization is mathematically pure and ensures perfect data integrity. However, in the real world, heavily normalized databases are slow. To view a complete user profile, the database might have to execute a massive 7-table `JOIN` operation to piece the data back together. In high-traffic read-heavy environments (like a social media feed or a data warehouse), `JOIN`s are computationally expensive and cause latency.
+
+**Denormalization** is the deliberate, calculated process of *re-introducing* redundancy into a database to speed up read performance. You intentionally violate Normal Forms to make queries faster.
+
+*   *Example:* In a perfectly normalized forum schema, displaying a thread requires joining the `Threads` table, the `Users` table (for the author's name), and aggregating the `Posts` table (to get the reply count). To denormalize, you might duplicate the `author_name` and `reply_count` columns directly into the `Threads` table itself.
+*   *The Trade-off:* Reads become blazing fast because everything needed to display a thread is contained in a single row in a single table (No `JOIN`s needed!). However, writes become dangerous again (Update Anomalies return!). If the user changes their name, you must write complex background jobs, message queues, or database triggers to find and update their name in every single denormalized thread they ever created. 
+
+Advanced database engineering is the constant balancing act between Normalization (Write Safety / Integrity) and Denormalization (Read Speed / Performance).

@@ -1,0 +1,27 @@
+
+> cs-nexus@0.1.0 build
+> next build
+
+▲ Next.js 16.1.6 (Turbopack)
+- Environments: .env
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 8.2s
+  Running TypeScript ...
+  Collecting page data using 17 workers ...
+  Generating static pages using 17 workers (0/8) ...
+Error occurred prerendering page "/topics/web-development". Read more: https://nextjs.org/docs/messages/prerender-error
+[Error: [next-mdx-remote] error compiling MDX:
+Expected a closing tag for `<ComplexityContentSwitch>` (20:1-20:43)
+
+  18 | </ComplexityContentSwitch>
+  19 |
+> 20 | <ComplexityContentSwitch level="ADVANCED">
+     | ^
+  21 | ## Deep Dive: Web Development 
+  22 | At an advanced level, web development delves into the intricate mechanisms of browser rendering and server-side architecture, alongside deep considerations for performance, security, and scalability. Low-level browser design involves understanding the critical rendering path: how HTML and CSS are parsed into the Document Object Model (DOM) and CSS Object Model (CSSOM), forming a render tree, which then undergoes layout (reflow) and paint operations. The JavaScript Event Loop, with its microtask and macrotask queues, is crucial for optimizing UI responsiveness and understanding the non-blocking asynchronous execution flow in single-threaded JavaScript environments. Modern network protocols like HTTP/2 and HTTP/3 (QUIC) significantly enhance performance by enabling multiplexing, server push, and reducing head-of-line blocking, requiring developers to rethink resource loading strategies. WebAssembly (Wasm) offers near-native performance for computationally intensive client-side tasks, extending browser capabilities beyond JavaScript for applications like games or video editing. Serverless architectures, leveraging Function-as-a-Service (FaaS) like AWS Lambda, abstract server management and scale automatically, but introduce complexities in cold starts, distributed state management, and debugging across ephemeral functions.
+
+More information: https://mdxjs.com/docs/troubleshooting-mdx] {
+  digest: '3098766938'
+}
+⨯ Next.js build worker exited with code: 1 and signal: null

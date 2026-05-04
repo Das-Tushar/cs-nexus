@@ -1,0 +1,88 @@
+---
+course: dbms
+unit: 5
+status: published
+---
+
+# Unit 5: Transaction Management and Concurrency Control
+
+In a production environment, a database isn't just serving you; it's serving thousands of users simultaneously. What happens when two users try to buy the exact same concert ticket at the exact same millisecond? Or what happens if the server loses power halfway through a massive bank transfer? Transaction Management is the critical engine that prevents chaos, financial loss, and data corruption in concurrent systems.
+
+## Beginner
+
+Imagine you are transferring $100 from your Savings account to your Checking account. This isn't one action; it's two separate steps:
+1.  Subtract $100 from Savings.
+2.  Add $100 to Checking.
+
+If the server loses power *after* step 1 but *before* step 2, your $100 has vanished into thin air. The database is now corrupted.
+
+A **Transaction** is a way to group these steps together into a single, indivisible "all-or-nothing" package. Either both steps succeed completely, or neither step happens at all.
+
+### The ACID Properties
+To guarantee stability, database transactions must strictly follow four rules, known as ACID:
+*   **Atomicity (All or Nothing):** The transaction is an indivisible unit. If step 2 fails, the database automatically "rolls back" step 1, pretending it never happened. Your $100 goes back into your savings.
+*   **Consistency (Rule Enforcement):** A transaction must take the database from one valid state to another valid state, never violating constraints. If a rule says "Checking account cannot go below zero," a transaction that attempts to do so will be aborted entirely.
+*   **Isolation (Do Not Disturb):** If two users are making transactions at the exact same time, they shouldn't interfere with each other. It should appear as if they are acting sequentially. (e.g., You can't see the $100 added to checking until the *entire* transfer is finalized).
+*   **Durability (Permanent Record):** Once a transaction is complete (committed), the data is permanently written to physical non-volatile storage (the hard drive). Even if someone unplugs the server a millisecond later, the data is safe and will be there when it boots back up.
+
+## Intermediate
+
+For engineers building concurrent applications, understanding how databases achieve Isolation through locking mechanisms is paramount. Without proper concurrency control, several severe phenomena can occur:
+
+### Concurrency Problems (Anomalies)
+1.  **Dirty Read:** Transaction A updates a row but hasn't committed yet. Transaction B reads that uncommitted data. If Transaction A then fails and rolls back, Transaction B just made business decisions based on data that technically never existed in the database!
+2.  **Non-Repeatable Read:** Transaction A reads a row. Transaction B then updates that exact same row and commits. Transaction A reads the row again and sees a completely different value. The read was not "repeatable".
+3.  **Phantom Read:** Transaction A executes a query finding 10 rows (e.g., `SELECT * WHERE age > 20`). Transaction B inserts a brand new row matching that condition and commits. If Transaction A runs the exact same query again, it suddenly gets 11 rows. A "phantom" appeared out of nowhere.
+
+### Concurrency Control via Locking
+To solve these problems, databases traditionally use locks.
+*   **Shared Lock (Read Lock):** Multiple transactions can hold a shared lock on the same row simultaneously. They can all read it, but nobody can change it.
+*   **Exclusive Lock (Write Lock):** Only one transaction can hold an exclusive lock. If a transaction holds this lock, no other transaction can read *or* write to that row until the lock is released.
+
+### Two-Phase Locking Protocol (2PL)
+This is a standard algorithmic protocol ensuring serializable execution (perfect isolation). It divides a transaction into two distinct phases:
+1.  **Growing Phase:** The transaction requests and acquires all the locks it needs (Shared or Exclusive) as it processes data. It *cannot* release any locks during this phase.
+2.  **Shrinking Phase:** The transaction begins releasing its locks. Once it releases its first lock, it enters the shrinking phase and *cannot acquire any new locks*.
+
+## Advanced
+
+Strict serializability ensures perfect data integrity, but at a massive cost to performance. In high-throughput systems (like Amazon on Black Friday), waiting in line for exclusive locks brings the application to a grinding halt. Advanced database configuration involves deliberately lowering isolation levels to increase speed, accepting certain calculated risks.
+
+### SQL Isolation Levels
+The SQL standard defines four isolation levels, allowing developers to trade strictness for performance.
+1.  **Read Uncommitted (Fastest, Most Dangerous):** Transactions can read uncommitted data from others. Allows Dirty Reads, Non-Repeatable Reads, and Phantom Reads. Rarely used except for rough analytical estimations where exact precision isn't required.
+2.  **Read Committed (The Default):** A transaction can only read data that has been fully committed. Prevents Dirty Reads. This is the default in PostgreSQL and SQL Server.
+3.  **Repeatable Read:** Ensures that if a transaction reads a row twice, it will see the exact same data, placing Shared Locks on all rows it reads for the duration of the transaction. Prevents Dirty and Non-Repeatable reads, but still allows Phantom Reads. (MySQL's default).
+4.  **Serializable (Slowest, Safest):** Perfect isolation. Transactions execute completely sequentially. Prevents all concurrency anomalies. Usually implemented via Range Locks (locking entire ranges of an index to prevent new phantoms from being inserted).
+
+### Managing Transactions in SQL
+Application developers must manually control transaction boundaries in their code.
+
+```sql
+-- Start the transaction package
+BEGIN TRANSACTION;
+
+-- Step 1
+UPDATE Accounts SET balance = balance - 100 WHERE id = 1;
+
+-- Step 2
+UPDATE Accounts SET balance = balance + 100 WHERE id = 2;
+
+-- If both steps succeed, permanently save the changes
+COMMIT;
+
+-- If an error occurs in application logic, revert everything
+-- ROLLBACK;
+```
+
+### Deadlocks and Resolution
+When two transactions are waiting for locks held by the other, they enter a **Deadlock**.
+*   *Scenario:* Transaction A holds an Exclusive Lock on Row 1 and needs Row 2. Transaction B holds an Exclusive Lock on Row 2 and needs Row 1. They will wait for each other infinitely.
+*   *Detection & Prevention:* Database engines constantly run deadlock detection algorithms (cycle detection in wait-for graphs). When a deadlock is detected, the database acts as a ruthless referee: it immediately terminates (kills) one of the transactions, rolling it back completely to free up the locks for the other. Application developers must write code to catch these specific deadlock exceptions and automatically retry the transaction.
+
+### MVCC (Multi-Version Concurrency Control)
+Modern databases (like PostgreSQL and Oracle) avoid heavy locking by using MVCC. 
+
+Instead of locking a row when updating it, the database creates a completely new, hidden "version" of the row. Readers don't get blocked by writers; they simply read an older snapshot of the row that was valid when their transaction started. This drastically improves concurrent read/write performance because **readers never block writers, and writers never block readers.**
+
+*   *The Trade-off:* Because old versions of rows are kept around for active readers, the database file grows larger. It requires background garbage-collection processes (like PostgreSQL's "Vacuum" daemon) to constantly scan the disk and clean up obsolete row versions that no active transaction can see anymore, preventing "disk bloat".

@@ -1,0 +1,135 @@
+---
+course: web_development
+unit: 3
+status: published
+---
+
+# Unit 3: Cascading Style Sheets (CSS)
+
+If HTML is the skeleton and structure of a web page, CSS (Cascading Style Sheets) is the skin, clothing, and makeup. Without CSS, the web would be a purely functional, visually stark collection of black text on white backgrounds. CSS is the language used to describe the presentation and layout of a document written in HTML.
+
+## Beginner
+
+Imagine building a house. HTML provides the raw materials: the wooden beams, the drywall, the doors. Once the structure is up, it looks boring. You need CSS to paint the walls blue, make the front door 8 feet tall, and arrange the furniture. 
+
+CSS works by **selecting** an HTML element and applying **rules** to it.
+
+```css
+/* This is a CSS comment */
+p {
+    color: red;
+    font-size: 16px;
+}
+```
+In this example:
+*   `p` is the **Selector** (it targets all paragraph tags).
+*   `color: red;` is the **Declaration** (composed of a property `color` and a value `red`).
+
+### Three Ways to Apply CSS
+How do we connect this styling language to our HTML? There are three methods:
+
+1.  **Inline CSS:** The style is written directly inside the HTML tag using the `style` attribute. This is highly discouraged for large projects because it makes the HTML incredibly messy.
+    ```html
+    <h1 style="color: blue; text-align: center;">Hello World</h1>
+    ```
+2.  **Internal (Embedded) CSS:** The CSS rules are written inside a `<style>` tag, which is placed inside the `<head>` section of the HTML document. This is okay for single-page websites.
+    ```html
+    <head>
+        <style>
+            body { background-color: lightgray; }
+        </style>
+    </head>
+    ```
+3.  **External CSS (The Best Way):** The CSS rules are written in a completely separate file (e.g., `styles.css`). The HTML file then "links" to this CSS file using the `<link>` tag in the `<head>`. This allows you to write the CSS once and apply it to thousands of HTML pages simultaneously.
+    ```html
+    <head>
+        <link rel="stylesheet" href="styles.css">
+    </head>
+    ```
+
+### Fonts and Typography
+CSS gives you complete control over text.
+*   `font-family`: Changes the typeface (e.g., Arial, Times New Roman).
+*   `font-size`: Changes how large the text is (usually measured in `px` or `rem`).
+*   `font-weight`: Makes text bold (`bold`, or numbers like `700`).
+*   `text-align`: Aligns text (`left`, `center`, `right`, `justify`).
+
+## Intermediate
+
+To truly design web pages, you must understand how CSS perceives elements. Browsers don't see circles or organic shapes; they see a universe of strict, mathematical rectangles.
+
+### The CSS Box Model
+This is the single most important concept in CSS layout. Every single HTML element is considered a rectangular box. The Box Model describes the layers of this box, from the inside out:
+
+1.  **Content:** The actual text, image, or media inside the element.
+2.  **Padding:** The transparent space *inside* the element, pushing the content away from the border. Think of it as the stuffing inside a pillow.
+3.  **Border:** A line that goes completely around the padding and content.
+4.  **Margin:** The transparent space *outside* the element, pushing it away from other elements on the page. Think of it as the personal space rule between two people.
+
+```css
+.my-box {
+    width: 300px;
+    padding: 20px;
+    border: 5px solid black;
+    margin: 50px;
+}
+```
+*Crucial Math:* If you set `width: 300px`, the *actual* space the box takes up on the screen is `300 (content) + 40 (left/right padding) + 10 (left/right border) = 350px`. 
+
+### CSS Selectors
+You don't just select elements by their tag name.
+*   **Class Selector (`.name`):** Selects all elements with a specific class attribute. You can reuse classes multiple times.
+    ```css
+    .highlight-red { color: red; } /* Targets <p class="highlight-red"> */
+    ```
+*   **ID Selector (`#name`):** Selects the single, unique element with a specific ID attribute. An ID should only exist once per page.
+    ```css
+    #main-header { font-size: 32px; } /* Targets <h1 id="main-header"> */
+    ```
+*   **Combinators:** Target elements based on relationships. For example, `div p` targets only `<p>` tags that are physically *inside* a `<div>`.
+
+### Styling Tables and Forms
+Raw HTML forms and tables are notoriously ugly. CSS is required to make them usable.
+*   **Tables:** You use CSS to collapse borders (so you don't get double lines), add padding to cells, and apply zebra-striping using pseudo-classes like `:nth-child(even)` to make rows easier to read.
+    ```css
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ddd; padding: 8px; }
+    tr:nth-child(even) { background-color: #f2f2f2; }
+    ```
+*   **Forms:** CSS is used to align labels and inputs, add hover effects to submit buttons, and highlight inputs when the user clicks on them using the `:focus` pseudo-class.
+
+## Advanced
+
+In modern, large-scale web applications, writing raw CSS can become a massive maintenance nightmare. Advanced CSS engineering involves utilizing modern layout algorithms, strict specificity rules, and pre-processors.
+
+### The "Cascade" and Specificity
+Why is it called *Cascading* Style Sheets? Because multiple rules might try to style the exact same element, and the browser needs a mathematical algorithm (the cascade) to decide which rule wins.
+
+1.  **Source Order:** If two rules have the exact same weight, the one that appears *last* in the CSS file wins.
+2.  **Specificity:** The browser calculates a weight for every selector.
+    *   Inline styles always win (Weight: 1000).
+    *   IDs are very heavy (Weight: 100).
+    *   Classes and pseudo-classes are medium weight (Weight: 10).
+    *   Tag names (like `p` or `div`) are very light (Weight: 1).
+    
+    If you write `p { color: blue; }` but someone else writes `#intro p { color: red; }`, the text will be red because the ID selector is mathematically more specific, even if the blue rule comes later in the file.
+
+### Modern Layouts: Flexbox and CSS Grid
+For the first 15 years of the web, developers used terrible "hacks" involving `float` or `display: table` to arrange elements side-by-side. Today, we have native mathematical layout engines built into CSS:
+
+*   **Flexbox (One-Dimensional):** Designed for laying out items in a single row or a single column. It automatically calculates the math to evenly distribute space, align items vertically in the center, or push elements to opposite ends of a container.
+*   **CSS Grid (Two-Dimensional):** Designed for laying out entire page architectures. You can define a literal grid of rows and columns, and then assign specific HTML elements to specific grid coordinates.
+
+### The Box-Sizing Revolution
+Remember the complex box model math (`width` + `padding` + `border`)? This caused developers massive headaches when building responsive layouts. To fix this, the industry standard is to reset the mathematical model at the very top of every CSS file using `box-sizing: border-box;`.
+
+```css
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+```
+With this rule, if you tell a box to be `width: 300px`, the browser will magically calculate and shrink the internal content area so that the *total* width, including padding and borders, remains exactly 300px.
+
+### Preprocessors and Frameworks
+*   **Sass/SCSS:** Writing thousands of lines of raw CSS is repetitive. Preprocessors like Sass allow developers to use variables (e.g., `$primary-color: blue;`), nested logic, and mathematical functions directly in their CSS. The Sass compiler then translates it back into raw CSS for the browser.
+*   **Utility-First Frameworks (Tailwind CSS):** Instead of writing custom CSS classes, modern developers often use frameworks like Tailwind. It provides thousands of tiny, single-purpose classes (e.g., `text-center`, `p-4`, `bg-blue-500`). Developers build the entire UI directly in the HTML without ever leaving the file or inventing class names.

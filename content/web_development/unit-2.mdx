@@ -1,0 +1,140 @@
+---
+course: web_development
+unit: 2
+status: published
+---
+
+# Unit 2: Expanding HTML Knowledge
+
+Once you understand the basic document structure of HTML, it's time to add rich media, complex layouts, and interactive forms to your web pages. In this unit, we will explore lists, hyperlinks, embedding images and videos, constructing data tables, and building the forms that power web applications.
+
+## Beginner
+
+Imagine reading a book with no chapters, no bullet points, and no pictures. It would be incredibly boring and hard to read. Websites are the same. We need specific HTML tags to organize content visually.
+
+### Lists: Organizing Information
+Lists are essential for grouping related items.
+*   **Unordered Lists (`<ul>`):** Used when the order of items doesn't matter (like a grocery list). Items are marked with bullet points. Each item is wrapped in an `<li>` (List Item) tag.
+    ```html
+    <ul>
+        <li>Apples</li>
+        <li>Bananas</li>
+        <li>Oranges</li>
+    </ul>
+    ```
+*   **Ordered Lists (`<ol>`):** Used when the sequence matters (like a recipe or top 10 list). Items are numbered automatically.
+    ```html
+    <ol>
+        <li>Preheat the oven</li>
+        <li>Mix the ingredients</li>
+        <li>Bake for 30 minutes</li>
+    </ol>
+    ```
+
+### Hyperlinks: The Web of the Web
+The "HT" in HTML stands for HyperText, which means text that links to other text. The `<a>` (Anchor) tag creates hyperlinks.
+*   The `href` attribute specifies the destination URL.
+    ```html
+    <a href="https://www.google.com">Click here to search Google</a>
+    ```
+
+### Adding Images
+Images make the web colorful. The `<img>` tag embeds an image. It is an "empty" tag, meaning it doesn't have a closing tag.
+*   The `src` attribute tells the browser where the image file is located.
+*   The `alt` attribute provides alternative text if the image fails to load (crucial for visually impaired users using screen readers).
+    ```html
+    <img src="cute-cat.jpg" alt="A fluffy orange cat sleeping on a keyboard">
+    ```
+
+## Intermediate
+
+For aspiring web developers, mastering the nuances of tables and the vast array of form inputs is critical for building structural layouts and capturing user data.
+
+### Embedding Media (Audio and Video)
+Modern HTML5 natively supports audio and video without needing clunky third-party plugins (like the old Adobe Flash).
+*   **Video:** The `<video>` tag embeds video files. The `controls` attribute adds play/pause buttons.
+    ```html
+    <video width="640" height="360" controls>
+        <source src="tutorial.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+    ```
+*   **Audio:** Similarly, the `<audio>` tag embeds sound files.
+
+### HTML Tables
+Tables are designed for displaying tabular data (like a spreadsheet), *not* for designing the layout of your entire web page.
+*   `<table>`: The container for the entire table.
+*   `<tr>`: Table Row.
+*   `<th>`: Table Header (usually bold and centered).
+*   `<td>`: Table Data (a standard cell).
+
+```html
+<table>
+    <tr>
+        <th>Name</th>
+        <th>Age</th>
+        <th>City</th>
+    </tr>
+    <tr>
+        <td>Alice</td>
+        <td>24</td>
+        <td>New York</td>
+    </tr>
+</table>
+```
+
+#### Colspan and Rowspan
+Sometimes a cell needs to stretch across multiple columns or rows.
+*   `colspan="2"` makes a cell span two columns horizontally.
+*   `rowspan="3"` makes a cell span three rows vertically.
+
+### Forms and Input Controls
+Forms are how users send data to the server (e.g., logging in, submitting a comment).
+*   The `<form>` tag wraps all input elements. It has an `action` attribute (where to send the data) and a `method` attribute (usually `GET` or `POST`).
+*   The `<input>` tag is the most versatile element. Its `type` attribute changes how it behaves.
+    *   `<input type="text">`: A standard text box.
+    *   `<input type="password">`: Hides the typed characters.
+    *   `<input type="radio">`: For selecting *only one* option from a group.
+    *   `<input type="checkbox">`: For selecting *multiple* options.
+    *   `<input type="submit">`: A button to submit the form.
+
+```html
+<form action="/login" method="POST">
+    <label for="username">Username:</label>
+    <input type="text" id="username" name="user_id">
+    
+    <label for="pwd">Password:</label>
+    <input type="password" id="pwd" name="password">
+    
+    <input type="submit" value="Log In">
+</form>
+```
+
+## Advanced
+
+In modern web application development, understanding the accessibility, semantic implications, and security aspects of these HTML elements separates amateur coders from professional engineers.
+
+### Advanced Form Features and Security
+*   **The `name` vs `id` Attribute:** Beginners often confuse these. The `id` attribute is used by CSS to style the element and by JavaScript to target it uniquely on the page. The `name` attribute is strictly used by the browser when submitting the form to the server; it becomes the "key" in the key-value pair of the submitted data.
+*   **HTML5 Validation:** Modern HTML provides native client-side validation, reducing the need for complex JavaScript. Attributes like `required`, `minlength`, `maxlength`, and `pattern` (which accepts Regular Expressions) instruct the browser to block submission if the data is invalid.
+    ```html
+    <!-- Requires a valid email format, prevents submission if empty -->
+    <input type="email" name="user_email" required>
+    ```
+*   **Accessibility (a11y):** The `<label>` element is not just for styling text next to an input. By linking the `for` attribute of the label to the `id` of the input, you dramatically increase the "hit area" for mobile users (clicking the word focuses the input box). More importantly, screen readers announce the label text when the input receives focus.
+
+### Semantic Tables
+For complex financial or scientific data, a simple `<table>` is insufficient for screen readers. Advanced semantic tags must be used to define the structure strictly:
+*   `<caption>`: Provides a title for the table.
+*   `<thead>`: Groups the header content.
+*   `<tbody>`: Groups the core body content.
+*   `<tfoot>`: Groups the footer content (like totals or summaries).
+*   The `scope` attribute on `<th>` elements (`scope="col"` or `scope="row"`) explicitly tells screen readers which data cells belong to which headers.
+
+### The Problem with Iframes
+The `<iframe>` (Inline Frame) tag allows you to embed an entire secondary web page inside your current page (often used for YouTube videos or Google Maps).
+```html
+<iframe src="https://www.example.com" width="500" height="400"></iframe>
+```
+*   **Security Risks:** Embedding third-party sites introduces vulnerabilities like Clickjacking. Modern sites use HTTP security headers (`X-Frame-Options: DENY` or Content Security Policy) to explicitly forbid their pages from being embedded in iframes on other domains to protect their users.
+*   **Sandboxing:** If you must use an iframe, professional developers use the `sandbox` attribute to restrict the embedded page's capabilities (e.g., preventing it from running JavaScript or submitting forms), isolating the potentially malicious content from the parent application.

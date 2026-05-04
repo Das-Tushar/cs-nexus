@@ -1,0 +1,169 @@
+---
+course: web_development
+unit: 5
+status: published
+---
+
+# Unit 5: JavaScript Functions, Events and Validation
+
+As your JavaScript code grows, putting hundreds of lines of logic directly into the main file becomes unmanageable. Functions allow you to encapsulate logic into reusable blocks. Furthermore, we must connect these functions to the real world using Events—allowing our code to execute specifically when a user clicks a mouse, presses a key, or submits a form.
+
+## Beginner
+
+Imagine a coffee machine. It performs a specific, complex task (grinding beans, boiling water, pouring coffee). You don't need to know *how* it does it; you just push a button (the event) and it runs its internal routine (the function).
+
+### Functions: Reusable Code Blocks
+A function is a block of code designed to perform a particular task. It is executed only when "invoked" (called).
+
+```javascript
+// 1. Defining the function
+function sayHello() {
+    console.log("Hello, welcome to the website!");
+}
+
+// 2. Calling the function (making it run)
+sayHello();
+sayHello(); // You can run it as many times as you want!
+```
+
+### Function Arguments and Parameters
+Functions become powerful when you can pass data *into* them.
+*   **Parameters:** The variables listed inside the parentheses in the function definition. They act as placeholders.
+*   **Arguments:** The actual, real values passed to the function when it is called.
+
+```javascript
+// 'name' and 'age' are parameters
+function greetUser(name, age) {
+    console.log(`Hello ${name}, you are ${age} years old.`);
+}
+
+// "Alice" and 25 are arguments
+greetUser("Alice", 25); 
+greetUser("Bob", 30);
+```
+
+### The `return` Statement
+Most functions don't just print things to the console; they calculate a result and give it *back* to the main program to be used elsewhere. The `return` statement immediately stops the function and outputs a value.
+
+```javascript
+function addNumbers(a, b) {
+    const sum = a + b;
+    return sum; // Hand the result back
+}
+
+// The function resolves to the number 15, which is then saved in 'result'
+const result = addNumbers(10, 5);
+console.log("The total is: " + result);
+```
+
+## Intermediate
+
+A function sitting in a `.js` file is useless unless it reacts to the user. This is where the browser's Event system comes into play.
+
+### Introduction to Events
+HTML events are "things" that happen to HTML elements. When JavaScript is used in HTML pages, JavaScript can "react" on these events.
+*   **Mouse Events:** `click`, `dblclick`, `mouseenter` (hover), `mouseleave`
+*   **Keyboard Events:** `keydown`, `keyup`, `keypress`
+*   **Form Events:** `submit`, `change`, `focus`, `blur` (when an input loses focus)
+*   **Window Events:** `load`, `resize`, `scroll`
+
+### Attaching Events (The Traditional Way)
+You can attach an event listener directly inside the HTML tag using attributes that start with `on`.
+```html
+<button onclick="sayHello()">Click Me!</button>
+```
+*Why this is bad:* It mixes HTML structure with JavaScript logic. Modern development strictly separates the two.
+
+### Attaching Events (The Modern Way: Event Listeners)
+The professional way to handle events is entirely within the JavaScript file using the `addEventListener` method.
+
+```html
+<!-- HTML File -->
+<button id="myBtn">Submit Order</button>
+```
+
+```javascript
+// JavaScript File
+const button = document.getElementById("myBtn");
+
+// When the 'click' event happens, run the anonymous function
+button.addEventListener("click", function() {
+    console.log("The button was officially clicked!");
+});
+```
+
+### Form Validation
+Before sending form data to a database (which is slow and expensive), we use JavaScript to check the data instantly in the browser. This is called client-side validation.
+
+```javascript
+const myForm = document.getElementById("registrationForm");
+
+myForm.addEventListener("submit", function(event) {
+    const passwordInput = document.getElementById("pwd").value;
+
+    if (passwordInput.length < 8) {
+        // Prevent the form from actually submitting to the server!
+        event.preventDefault(); 
+        alert("Password must be at least 8 characters long.");
+    }
+});
+```
+The `event.preventDefault()` method is absolutely crucial here. It stops the browser's default behavior (reloading the page and sending the HTTP request) if the data is bad.
+
+## Advanced
+
+As web applications become highly interactive (like Google Docs or Gmail), managing complex events and function scopes requires advanced architectural patterns.
+
+### Arrow Functions (`=>`)
+Modern JavaScript introduced Arrow Functions, which provide a more concise syntax and fundamentally change how the `this` keyword operates.
+```javascript
+// Traditional Function
+const multiply = function(a, b) {
+    return a * b;
+};
+
+// Arrow Function (concise)
+const multiplyArrow = (a, b) => {
+    return a * b;
+};
+
+// Arrow Function (implicit return - perfect for single-line logic)
+const multiplyShort = (a, b) => a * b;
+```
+
+### The Event Object and Event Delegation
+When an event occurs, the browser automatically creates an "Event Object" packed with details about the interaction (the exact X/Y coordinates of the mouse click, which specific key was pressed, etc.) and passes it as an argument to your function.
+
+```javascript
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+        console.log("The user pressed the Enter key!");
+    }
+});
+```
+
+**Event Delegation** is a massive performance optimization. Imagine a list of 1,000 users, and every row has a "Delete" button. Attaching 1,000 individual `click` event listeners to 1,000 buttons will consume massive amounts of memory and slow down the browser. 
+Instead, you attach a *single* event listener to the parent `<ul>` or `<table>` element. When a child button is clicked, the event "bubbles up" to the parent. You use the Event Object (`event.target`) to determine exactly which child was clicked.
+
+### Asynchronous JavaScript and Callbacks
+Web development relies heavily on operations that take an unpredictable amount of time (fetching data from a database over the network, reading a file). JavaScript is single-threaded, meaning if it waits for a 5-second network request to finish, the entire web page freezes.
+
+To solve this, JavaScript uses **Callbacks** (functions passed as arguments to other functions) and Asynchronous APIs.
+
+```javascript
+console.log("1. Starting request...");
+
+// setTimeout is an asynchronous browser API. It waits 2 seconds, 
+// then executes the callback function.
+setTimeout(() => {
+    console.log("2. Data received from server!");
+}, 2000);
+
+console.log("3. Doing other things while waiting...");
+```
+*Output Order:*
+1. Starting request...
+3. Doing other things while waiting...
+2. Data received from server! (Appears 2 seconds later)
+
+The code doesn't freeze; it registers the callback and moves on. Understanding this non-blocking behavior is the cornerstone of modern JavaScript engineering (leading into advanced topics like Promises and `async/await`).

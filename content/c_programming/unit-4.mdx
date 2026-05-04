@@ -1,0 +1,389 @@
+---
+course: c_programming
+unit: 4
+status: published
+---
+
+
+
+# Unit 4: Arrays in C: 1D and 2D arrays, Linear and binary search, Bubble sort
+
+This unit introduces you to one of the most fundamental data structures in programming: arrays. You'll learn how to store collections of data, and then explore essential algorithms for finding specific items and organizing your data.
+
+---
+
+## Beginner
+
+Hey there, future C programmer! Imagine you have a bunch of similar items you want to keep track of – like a list of your favorite songs, or the scores from a game. Instead of giving each item a completely separate name, wouldn't it be great to have one big container for all of them? That's exactly what an **array** is!
+
+### What's an Array? (Like a Row of Mailboxes)
+
+Think of an array as a long row of identical mailboxes, all lined up next to each other.
+
+*   **1D Array (One-Dimensional):** This is like a single row of mailboxes. Each mailbox has a number (starting from 0, not 1!) called an **index**. You can put one item (like a letter) into each mailbox.
+    *   `mailbox[0]` holds the first letter.
+    *   `mailbox[1]` holds the second letter.
+    *   ...and so on.
+    *   All letters must be of the same type (e.g., all small letters, or all large packages). You can't mix letters with bowling balls in the same array!
+
+*   **2D Array (Two-Dimensional):** Now, imagine a whole wall of mailboxes, arranged in rows and columns, like seats in a movie theater. To find a specific seat, you need both its row number and its column number.
+    *   `seats[row][column]` would tell you exactly which seat you're talking about.
+    *   This is great for things that naturally fit into a grid, like a checkerboard or a spreadsheet.
+
+### Finding Stuff: Searching Algorithms
+
+Once you have your items in an array, how do you find a specific one?
+
+1.  **Linear Search (The "Check Everything" Method):**
+    *   Imagine you're looking for a specific book on a bookshelf, but the books aren't in any particular order.
+    *   What do you do? You start from the very first book, check if it's the one you want. If not, you move to the next, and the next, until you either find it or run out of books.
+    *   It's simple, but can be slow if you have a *lot* of books!
+
+2.  **Binary Search (The "Smart Guessing" Method):**
+    *   Now, imagine you're looking for a word in a dictionary. You wouldn't start from 'A' and read every word, right?
+    *   Instead, you'd open the dictionary roughly to the middle. Is your word before this page or after?
+    *   Then you take that half, open *its* middle, and repeat. You keep halving the search area until you find your word.
+    *   **Big Catch:** This only works if your books (or words) are already **sorted** in order! If they're jumbled, this method won't work. It's super fast for sorted data!
+
+### Organizing Stuff: Sorting Algorithms
+
+What if your items aren't sorted, and you want to use Binary Search, or just have them in order? You need to **sort** them!
+
+*   **Bubble Sort (The "Bubbly" Method):**
+    *   Imagine you have a bunch of numbered bubbles in a tank, and you want the smallest numbers at the bottom and largest at the top.
+    *   Bubble Sort works by repeatedly going through your list of items. It compares *adjacent* items (the one next to it). If they're in the wrong order (e.g., a bigger number is before a smaller number), it **swaps** them.
+    *   It keeps doing this over and over until no more swaps are needed, meaning everything is in its correct place.
+    *   It's like the biggest bubbles slowly "bubble up" to their correct position. It's easy to understand, but can be quite slow for large lists.
+
+> **Key Takeaway for Beginners:**
+> Arrays are like organized containers for similar data. Searching helps you find data, and sorting helps you organize it. Binary search is faster but needs sorted data, while Bubble Sort is a simple way to sort data.
+
+---
+
+## Intermediate
+
+Welcome to the core concepts of arrays and fundamental algorithms in C. Mastering this unit is crucial for building efficient programs and excelling in your exams.
+
+### 1. Arrays in C: The Foundation
+
+Arrays are contiguous blocks of memory used to store a fixed-size sequential collection of elements of the same data type.
+
+#### 1.1 One-Dimensional (1D) Arrays
+
+*   **Declaration:**
+    ```c
+    dataType arrayName[arraySize];
+    ```
+    Example: `int scores[10];` declares an array named `scores` that can hold 10 integer values.
+
+*   **Initialization:**
+    *   At declaration:
+        ```c
+        int numbers[] = {10, 20, 30, 40, 50}; // Size is automatically determined (5)
+        int grades[5] = {90, 85, 92};         // Remaining elements initialized to 0 (90, 85, 92, 0, 0)
+        // int data[3] = {1, 2, 3, 4};        // ERROR: Too many initializers (compile-time error)
+        ```
+    *   After declaration:
+        ```c
+        int arr[3];
+        arr[0] = 10;
+        arr[1] = 20;
+        arr[2] = 30;
+        ```
+
+*   **Accessing Elements:**
+    Elements are accessed using their **index**, which starts from `0` for the first element and goes up to `arraySize - 1` for the last.
+    ```c
+    int value = scores[0]; // Accesses the first element
+    scores[4] = 95;        // Assigns 95 to the fifth element
+    ```
+    **Important:** C does not perform bounds checking. Accessing `scores[10]` for an array of size 10 will lead to undefined behavior (segmentation fault or corrupted data).
+
+*   **Memory Layout:** Elements of a 1D array are stored in contiguous memory locations. This is key to their efficiency.
+
+#### 1.2 Two-Dimensional (2D) Arrays
+
+2D arrays are arrays of arrays, often visualized as a grid or matrix.
+
+*   **Declaration:**
+    ```c
+    dataType arrayName[rows][columns];
+    ```
+    Example: `int matrix[3][4];` declares a 2D array with 3 rows and 4 columns.
+
+*   **Initialization:**
+    ```c
+    int grid[2][3] = {
+        {1, 2, 3}, // Row 0
+        {4, 5, 6}  // Row 1
+    };
+
+    // Partial initialization: remaining elements are 0
+    int partialGrid[2][3] = {
+        {1, 2},
+        {4}
+    };
+    // Result: {{1, 2, 0}, {4, 0, 0}}
+    ```
+
+*   **Accessing Elements:**
+    Elements are accessed using two indices: `arrayName[rowIndex][columnIndex]`.
+    ```c
+    int element = grid[0][1]; // Accesses element at row 0, column 1 (value is 2)
+    grid[1][2] = 10;          // Assigns 10 to element at row 1, column 2
+    ```
+
+*   **Memory Layout (Row-Major Order):** In C, 2D arrays are stored in row-major order. This means all elements of the first row are stored contiguously, followed by all elements of the second row, and so on.
+    For `int matrix[R][C]`, `matrix[i][j]` is stored at `base_address + (i * C + j) * sizeof(int)`.
+
+### 2. Searching Algorithms
+
+#### 2.1 Linear Search (Sequential Search)
+
+*   **Concept:** Iterates through each element of the array sequentially until the target element is found or the end of the array is reached.
+*   **Algorithm:**
+    1.  Start from the first element (index 0).
+    2.  Compare the current element with the target value.
+    3.  If they match, return the current index.
+    4.  If not, move to the next element.
+    5.  If the end of the array is reached and the target is not found, return a special value (e.g., -1) to indicate failure.
+*   **Time Complexity:**
+    *   **Best Case:** O(1) (target is the first element).
+    *   **Worst Case:** O(n) (target is the last element or not present).
+    *   **Average Case:** O(n).
+*   **C Implementation:**
+    ```c
+    #include <stdio.h>
+
+    int linearSearch(int arr[], int size, int target) {
+        for (int i = 0; i < size; i++) {
+            if (arr[i] == target) {
+                return i; // Target found at index i
+            }
+        }
+        return -1; // Target not found
+    }
+
+    int main() {
+        int numbers[] = {12, 34, 5, 8, 23, 7};
+        int size = sizeof(numbers) / sizeof(numbers[0]);
+        int target = 23;
+
+        int index = linearSearch(numbers, size, target);
+
+        if (index != -1) {
+            printf("Target %d found at index %d.\n", target, index);
+        } else {
+            printf("Target %d not found in the array.\n", target);
+        }
+        return 0;
+    }
+    ```
+
+#### 2.2 Binary Search
+
+*   **Concept:** An efficient search algorithm for **sorted arrays**. It repeatedly divides the search interval in half.
+*   **Prerequisite:** The array **must be sorted** in ascending order.
+*   **Algorithm:**
+    1.  Initialize `low` to 0 and `high` to `size - 1`.
+    2.  While `low` is less than or equal to `high`:
+        a.  Calculate `mid = low + (high - low) / 2` (to prevent potential overflow with very large `low` and `high`).
+        b.  If `arr[mid]` equals the target, return `mid`.
+        c.  If `arr[mid]` is less than the target, the target must be in the right half. Set `low = mid + 1`.
+        d.  If `arr[mid]` is greater than the target, the target must be in the left half. Set `high = mid - 1`.
+    3.  If the loop finishes, the target was not found. Return -1.
+*   **Time Complexity:**
+    *   **Best Case:** O(1) (target is at the middle).
+    *   **Worst Case:** O(log n).
+    *   **Average Case:** O(log n).
+*   **C Implementation (Iterative):**
+    ```c
+    #include <stdio.h>
+
+    int binarySearch(int arr[], int size, int target) {
+        int low = 0;
+        int high = size - 1;
+
+        while (low <= high) {
+            int mid = low + (high - low) / 2; // Avoids potential overflow for large low/high
+
+            if (arr[mid] == target) {
+                return mid; // Target found
+            } else if (arr[mid] < target) {
+                low = mid + 1; // Target is in the right half
+            } else {
+                high = mid - 1; // Target is in the left half
+            }
+        }
+        return -1; // Target not found
+    }
+
+    int main() {
+        int sortedNumbers[] = {5, 8, 12, 23, 34, 45, 67, 89};
+        int size = sizeof(sortedNumbers) / sizeof(sortedNumbers[0]);
+        int target = 34;
+
+        int index = binarySearch(sortedNumbers, size, target);
+
+        if (index != -1) {
+            printf("Target %d found at index %d.\n", target, index);
+        } else {
+            printf("Target %d not found in the array.\n", target);
+        }
+
+        target = 100; // Not in array
+        index = binarySearch(sortedNumbers, size, target);
+        if (index != -1) {
+            printf("Target %d found at index %d.\n", target, index);
+        } else {
+            printf("Target %d not found in the array.\n", target);
+        }
+        return 0;
+    }
+    ```
+
+### 3. Sorting Algorithms
+
+#### 3.1 Bubble Sort
+
+*   **Concept:** A simple sorting algorithm that repeatedly steps through the list, compares adjacent elements, and swaps them if they are in the wrong order. The pass through the list is repeated until no swaps are needed, which indicates that the list is sorted.
+*   **Algorithm:**
+    1.  For each pass from the first element to the second-to-last element (`i` from `0` to `size - 2`):
+        a.  Iterate from the first element to `(size - 1 - i)` element (`j` from `0` to `size - 2 - i`).
+        b.  Compare the current element `arr[j]` with the next element `arr[j+1]`.
+        c.  If `arr[j]` is greater than `arr[j+1]`, swap them.
+    2.  After each pass, the largest unsorted element "bubbles up" to its correct position at the end of the unsorted portion.
+    3.  A `swapped` flag can be used to optimize: if no swaps occur in a pass, the array is sorted, and we can stop early.
+*   **Time Complexity:**
+    *   **Best Case:** O(n) (if the array is already sorted and the optimization flag is used).
+    *   **Worst Case:** O(n^2) (reverse sorted array).
+    *   **Average Case:** O(n^2).
+*   **Space Complexity:** O(1) (in-place sorting).
+*   **C Implementation:**
+    ```c
+    #include <stdio.h>
+    #include <stdbool.h> // For bool type
+
+    void bubbleSort(int arr[], int size) {
+        bool swapped;
+        for (int i = 0; i < size - 1; i++) {
+            swapped = false; // Optimization: check if any swaps occurred in this pass
+            for (int j = 0; j < size - 1 - i; j++) {
+                if (arr[j] > arr[j+1]) {
+                    // Swap arr[j] and arr[j+1]
+                    int temp = arr[j];
+                    arr[j] = arr[j+1];
+                    arr[j+1] = temp;
+                    swapped = true;
+                }
+            }
+            // If no two elements were swapped by inner loop, then the array is sorted
+            if (!swapped) {
+                break;
+            }
+        }
+    }
+
+    void printArray(int arr[], int size) {
+        for (int i = 0; i < size; i++) {
+            printf("%d ", arr[i]);
+        }
+        printf("\n");
+    }
+
+    int main() {
+        int numbers[] = {64, 34, 25, 12, 22, 11, 90};
+        int size = sizeof(numbers) / sizeof(numbers[0]);
+
+        printf("Original array: ");
+        printArray(numbers, size);
+
+        bubbleSort(numbers, size);
+
+        printf("Sorted array: ");
+        printArray(numbers, size);
+        return 0;
+    }
+    ```
+
+> **Exam Tip:**
+> Understand the time complexities (Big O notation) for each algorithm. Be able to trace the execution of Bubble Sort and Binary Search with small example arrays. Pay close attention to array indexing and bounds.
+
+---
+
+## Advanced
+
+In the real world, arrays are ubiquitous, forming the backbone of countless data structures and algorithms. While the basic concepts remain, production-level software often demands a deeper understanding of performance, memory management, and choosing the right tool for the job.
+
+### 1. Memory Locality and Cache Performance
+
+*   **Contiguous Memory:** The fact that array elements are stored contiguously in memory is a huge advantage for performance. When you access `arr[i]`, the CPU often pre-fetches `arr[i+1]`, `arr[i+2]`, etc., into its cache (a small, fast memory near the CPU).
+*   **Cache Hits:** Subsequent accesses to nearby elements (like in a loop iterating through an array) will likely find the data already in the cache, leading to much faster access times (cache hits) compared to fetching from main memory (cache misses).
+*   **Impact:** This is why iterating through a 1D array is generally very fast. For 2D arrays, accessing elements in row-major order (`matrix[i][j]`, then `matrix[i][j+1]`) is significantly faster than column-major order (`matrix[i][j]`, then `matrix[i+1][j]`) because of how C stores them. This is a critical consideration in high-performance computing, image processing, and scientific simulations.
+
+### 2. Dynamic Arrays vs. Static Arrays
+
+*   **Static Arrays:** The arrays discussed so far are "static" or "stack-allocated" (if declared inside a function). Their size must be known at compile time, and they have a fixed size throughout their lifetime. This is simple but inflexible.
+*   **Dynamic Arrays:** In production, data sizes are often unknown or change during runtime. This is where dynamic memory allocation comes in, using `malloc`, `calloc`, and `realloc` from `stdlib.h`.
+    *   `int *dynamicArr = (int *)malloc(size * sizeof(int));`
+    *   This allocates memory on the **heap**, allowing the array size to be determined at runtime.
+    *   **Flexibility:** Dynamic arrays can be resized (`realloc`) and must be explicitly freed (`free`) to prevent memory leaks.
+    *   **Trade-offs:** Slower allocation/deallocation, potential for memory leaks if not managed carefully, and slightly worse cache performance than stack-allocated arrays due to potential fragmentation (though still largely contiguous).
+*   **Vector/ArrayList Implementations:** Many languages (C++, Java, Python) provide dynamic array abstractions (e.g., `std::vector` in C++, `ArrayList` in Java) that handle resizing and memory management automatically, often by allocating a larger array and copying elements when the current capacity is exceeded. In C, you'd implement this logic yourself.
+
+### 3. Real-world Applications of Arrays
+
+*   **Image Processing:** Images are often represented as 2D or 3D arrays (width x height x color channels). Operations like filters, transformations, and pixel manipulation heavily rely on array indexing.
+*   **Game Development:** Game boards (chess, tic-tac-toe), map grids, and character inventories are commonly implemented using arrays.
+*   **Scientific Computing & Data Analysis:** Matrices for linear algebra, sensor data, signal processing, and numerical simulations extensively use multi-dimensional arrays. Libraries like BLAS/LAPACK (often used via wrappers in C/C++/Fortran) are highly optimized for array/matrix operations.
+*   **Databases & File Systems:** While not directly "C arrays," the underlying storage mechanisms for records, blocks, and indices often leverage array-like structures for efficient access.
+*   **Implementing Other Data Structures:** Arrays are the fundamental building block for many other complex data structures like heaps, hash tables, stacks, and queues.
+
+### 4. Advanced Search and Sort Considerations
+
+*   **Why not Bubble Sort?** While easy to understand, Bubble Sort's O(n^2) complexity makes it impractical for large datasets (n > a few thousand elements). For 1 million elements, n^2 is 1 trillion operations, which is prohibitively slow.
+*   **Production Sorting:** In production, highly optimized algorithms like **QuickSort**, **MergeSort**, and **HeapSort** (all O(n log n) average/worst case) are used. C's standard library provides `qsort()` for general-purpose sorting, which is typically an optimized QuickSort implementation.
+    ```c
+    #include <stdlib.h> // For qsort
+    #include <stdio.h>
+
+    // Comparison function for qsort (for ascending order of integers)
+    int compareIntegers(const void *a, const void *b) {
+        return (*(int*)a - *(int*)b);
+    }
+
+    int main() {
+        int numbers[] = {64, 34, 25, 12, 22, 11, 90};
+        int size = sizeof(numbers) / sizeof(numbers[0]);
+
+        printf("Original array: ");
+        for (int i = 0; i < size; i++) printf("%d ", numbers[i]);
+        printf("\n");
+
+        // Use qsort: arguments are (base, num_elements, element_size, comparator_function)
+        qsort(numbers, size, sizeof(int), compareIntegers);
+
+        printf("Sorted array (qsort): ");
+        for (int i = 0; i < size; i++) printf("%d ", numbers[i]);
+        printf("\n");
+        return 0;
+    }
+    ```
+*   **Specialized Sorting:** For specific data distributions (e.g., nearly sorted, small range of values), algorithms like Radix Sort or Counting Sort can achieve O(n) complexity.
+*   **Search Optimizations:** For very large datasets, simple Linear or Binary Search might not be enough.
+    *   **Hashing:** Provides average O(1) search time.
+    *   **Tree Structures (B-Trees, B+ Trees):** Used in databases and file systems for efficient disk-based searching (minimizing disk I/O).
+    *   **Indexing:** Creating auxiliary data structures (like sorted arrays of pointers or hash tables) to speed up searches on large, unsorted datasets without modifying the original data.
+
+### 5. Multi-dimensional Arrays Beyond 2D
+
+While 2D arrays are common, C supports arrays of any dimension.
+`int cube[3][3][3];` represents a 3D array.
+These are used for:
+*   **Volumetric Data:** Medical imaging (MRI, CT scans), 3D graphics (voxels).
+*   **Tensor Operations:** In machine learning and deep learning, data is often represented as tensors, which are multi-dimensional arrays.
+
+Understanding the memory layout and how to efficiently traverse these higher-dimensional arrays is crucial for performance in these domains.
+
+> **Industry Insight:**
+> While you learn basic algorithms like Bubble Sort, remember that production code almost always uses highly optimized library functions (like `qsort` in C) or more advanced algorithms. Your understanding of the *principles* of sorting and searching, along with their complexity trade-offs, is what truly matters.

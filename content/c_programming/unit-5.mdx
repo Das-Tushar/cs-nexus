@@ -1,0 +1,85 @@
+---
+course: c_programming
+unit: 5
+status: published
+---
+
+# Unit 5: Pointers, Dynamic Memory, and Strings
+
+Welcome to one of the most powerful and notorious features of the C programming language: Pointers and Memory Management. While other languages hide memory management from you, C gives you the keys to the kingdom.
+
+## Beginner
+
+Imagine a massive hotel with thousands of rooms. Every room has a unique room number on the door. 
+*   A **variable** in C is like a person staying in the room (the data).
+*   A **pointer** is simply a piece of paper that has the *room number* written on it.
+
+A pointer doesn't hold the data itself; it holds the *address* (the room number) of where the data lives in the computer's memory (RAM).
+
+### Why use Pointers?
+1.  **Efficiency:** If you want a function to read a massive 1-gigabyte file, you don't want to copy that entire gigabyte of data into the function. That would be incredibly slow! Instead, you just pass a pointer (the room number) to the function. It's much faster to hand someone a piece of paper with an address than to physically move a building.
+2.  **Dynamic Memory:** Sometimes you don't know how much memory you need until the program is actually running. Pointers let you ask the computer for memory "on the fly."
+
+### Dynamic Memory Allocation
+Think of this like renting rooms in the hotel.
+*   **`malloc` (Memory Allocation):** "Hello computer, I need to rent 10 rooms." The computer finds 10 empty rooms, reserves them for you, and gives you a pointer to the first room.
+*   **`free`:** "I am checking out of these 10 rooms." This is crucial! If you don't tell the computer you are done, those rooms remain locked forever. This is called a **Memory Leak**, and it will eventually crash your program.
+
+### Strings in C
+In C, there is no special "String" type like in Python or Java. A string in C is just an **Array of Characters**, ending with a special invisible character called the Null Terminator (`\0`). This tells C where the word stops.
+
+## Intermediate
+
+For computer science students, understanding pointers is the defining hurdle of mastering C. It requires visualizing how RAM operates at the byte level.
+
+### Pointer Syntax and Operations
+*   **Declaring a Pointer:** `int *ptr;` (This declares a variable named `ptr` that is designed to hold the memory address of an integer).
+*   **The Address-of Operator (`&`):** Gets the memory address of a variable.
+    ```c
+    int age = 25;
+    int *ptr = &age; // ptr now holds the memory address of the 'age' variable
+    ```
+*   **The Dereference Operator (`*`):** Goes to the address stored in the pointer and accesses the actual value there.
+    ```c
+    int current_age = *ptr; // Goes to the address, finds '25', and assigns it
+    *ptr = 26; // Goes to the address and changes the value to 26. The 'age' variable is now 26!
+    ```
+
+### Dynamic Memory Allocation Functions (`stdlib.h`)
+Memory allocated dynamically comes from the **Heap**, whereas normal local variables come from the **Stack**.
+*   **`malloc(size_t size)`:** Allocates a single block of uninitialized memory of the requested size in bytes. Returns a `void *` pointer to the block, which must be cast to the appropriate type.
+    ```c
+    int *arr = (int *)malloc(5 * sizeof(int)); // Allocates space for an array of 5 integers
+    ```
+*   **`calloc(size_t num, size_t size)`:** Allocates memory for an array of `num` elements, each of `size` bytes, and crucially, *initializes all bytes to zero*.
+*   **`realloc(void *ptr, size_t new_size)`:** Resizes a previously allocated memory block. It may move the entire block to a new location if there isn't enough contiguous space at the current location.
+*   **`free(void *ptr)`:** Deallocates the memory previously allocated by `malloc`, `calloc`, or `realloc`. Attempting to access memory after freeing it results in Undefined Behavior (a dangling pointer).
+
+### String Manipulation (`string.h`)
+Since strings are just character arrays ending in `\0`, you cannot simply use `==` to compare them or `=` to copy them. You must use standard library functions:
+*   `strlen(str)`: Returns the length of the string (excluding the null terminator).
+*   `strcpy(dest, src)`: Copies the string `src` into the character array `dest`.
+*   `strcmp(str1, str2)`: Compares two strings character by character. Returns 0 if they are identical.
+*   `strcat(dest, src)`: Concatenates (appends) `src` to the end of `dest`.
+
+## Advanced
+
+At the system level, improper pointer and memory management is the root cause of the vast majority of critical security vulnerabilities and system crashes in software engineering.
+
+### Advanced Pointer Arithmetic
+Because pointers have a type (e.g., `int *`), the compiler knows the size of the underlying data.
+If `ptr` points to address `1000`, and an `int` is 4 bytes, `ptr + 1` does NOT point to address `1001`. It points to address `1004` (the next integer in memory). This is why arrays and pointers are virtually interchangeable in C.
+`arr[3]` is exactly equivalent to `*(arr + 3)`.
+
+### Memory Leaks and Security Vulnerabilities
+*   **Memory Leaks:** Failing to `free()` heap memory. In long-running applications (like web servers or operating systems), this slowly consumes all available RAM until the system is killed by the OOM (Out of Memory) killer. Tools like Valgrind are used to track these down.
+*   **Buffer Overflows:** C does absolutely zero bounds checking. If you allocate a string array of 10 bytes and use `strcpy` to copy a 50-byte string into it, C will cheerfully overwrite the 40 bytes of memory *after* your array. This can overwrite adjacent variables, function return addresses, and execute malicious injected code. This is why functions like `strncpy` (which take a max length parameter) are preferred over `strcpy` in secure coding.
+*   **Dangling Pointers:** A pointer that still holds the memory address of a block that has already been `free()`'d. If the program attempts to dereference this pointer later (a "Use-After-Free" vulnerability), it might corrupt new data that has since been placed in that location, leading to catastrophic and unpredictable crashes.
+*   **Double Free:** Calling `free()` twice on the exact same memory address corrupts the memory allocator's internal data structures, usually resulting in an immediate program abort.
+
+### Multi-Dimensional Arrays and Double Pointers
+A pointer can point to another pointer. `int **ptr` is a pointer to a pointer to an integer. This is heavily used when dynamically allocating 2D arrays (like a matrix or an array of strings).
+To dynamically allocate a 2D array (rows x cols):
+1. Allocate an array of `int *` pointers (one for each row).
+2. Loop through that array, and for each pointer, allocate an array of `int` (the columns).
+This requires careful, nested `free()` calls in the exact reverse order to prevent memory leaks.

@@ -1,0 +1,113 @@
+---
+course: dbms
+unit: 1
+status: published
+---
+
+# Unit 1: Introduction to Database Management Systems (DBMS)
+
+Welcome to the foundation of modern data storage and retrieval. A Database Management System (DBMS) is an indispensable software layer that sits between the physical data stored on disk and the applications or users trying to access it. Before the advent of DBMS, data was stored in flat files, leading to massive inefficiencies, data redundancy, and security vulnerabilities. This unit explores the core architecture, data modeling principles, and the relational paradigm that revolutionized the industry.
+
+## Beginner
+
+Think about the contact list on your phone. If you have 50 contacts, a simple paper notebook is enough. But what if you work at a telecommunications company and need to manage the phone records of 50 million users? A notebook won't work, and neither will a simple Excel spreadsheet. You need a highly organized, easily searchable, and secure system. That system is a **Database**.
+
+A **Database** is a structured collection of data. A **Database Management System (DBMS)** is the software program that lets you interact with that database. Examples of DBMS include MySQL, Oracle, PostgreSQL, and Microsoft SQL Server.
+
+### The Problem with Flat Files (The Pre-DBMS Era)
+Before DBMS, software used a "File System" approach (like saving everything in `.txt` or `.csv` files). This caused huge problems:
+1.  **Data Redundancy and Inconsistency:** The same data was duplicated in multiple files. For example, a student's address might be stored in the "Library" file and the "Admissions" file. If they move, you have to remember to update both. If you forget one, the data is inconsistent.
+2.  **Difficulty in Accessing Data:** Every time you needed specific data, you had to write a brand new C or Java program to read the file, parse the commas, and filter it. There was no easy "search" function.
+3.  **Data Isolation:** Data was scattered in various files, often in different formats.
+4.  **Integrity Problems:** It was hard to enforce rules. How do you ensure an account balance never drops below zero in a simple text file? You'd have to write complex application logic every single time you touched the file.
+5.  **Security Problems:** It is hard to enforce security constraints on a file-by-file basis. You either give someone access to the whole file or none of it.
+
+A DBMS solves all of this by centralizing data, preventing duplication, enforcing security, and providing a unified language (like SQL) to ask questions.
+
+### Database Users
+Who interacts with a DBMS?
+*   **Database Administrators (DBA):** The architects and mechanics. They configure the database, grant user permissions, back up data, and optimize performance.
+*   **Application Programmers:** Software engineers who write the backend code (in Node.js, Python, Java) that connects to the database to fetch or save data for the end-user application.
+*   **End Users:** You and me. When we use an ATM or browse an online store, we are unknowingly interacting with a massive DBMS.
+
+### The Three-Tier Architecture
+Imagine a massive restaurant to understand how modern databases are structured:
+1. **Presentation Tier (The Customer Interface):** This is what you see—the menus, the tables, the website. In software, this is your web browser or mobile app. It only knows how to show information, not how to store it.
+2. **Application Tier (The Waitstaff & Kitchen Logic):** You don't walk into the kitchen to make your food; you tell the waiter. The Application Tier (like a Node.js or Python server) receives your request, applies the "rules" of the restaurant (business logic), and asks the kitchen for the ingredients.
+3. **Data Tier (The Pantry/Database):** This is the DBMS. It securely stores all the raw ingredients (data). It doesn't care about what the food looks like on the plate; it only cares about storing and retrieving the ingredients safely and efficiently.
+
+## Intermediate
+
+For software engineering students, understanding the formal definitions and theoretical underpinnings of DBMS architecture is crucial for building robust applications.
+
+### Deep Dive: Three-Level ANSI-SPARC Architecture
+The three-tier architecture separates the system into distinct logical and physical layers, promoting scalability and security. This is formally known as the ANSI-SPARC architecture:
+1.  **External Level (View Level):** The top-most level (e.g., what a React frontend or a specific department sees). It handles user interactions and displays data based on specific user views. It hides the rest of the database from the user. For instance, the HR department sees employee salaries, but the IT department only sees employee login credentials.
+2.  **Conceptual Level (Logical Level):** The middle tier. It describes *what* data is stored in the database and the relationships among those data. Decoupling this from the client prevents malicious users from running arbitrary queries directly against the database. It hides the details of physical storage structures.
+3.  **Internal Level (Physical Level):** The lowest level. It describes *how* the data is actually stored on the storage media (hard drives, SSDs). It deals with data compression, encryption, and indexing techniques (B-Trees, Hashing).
+
+### Data Independence
+A major advantage of this tiered architecture is **Data Independence**, meaning you can change the lower levels without breaking the higher levels:
+*   **Logical Data Independence:** The ability to modify the conceptual schema without having to rewrite the application programs (external views). *Example:* Adding a new `Date_of_Birth` column to the `Employees` table. Existing applications that only query `Name` and `Salary` will continue to work perfectly without requiring code changes.
+*   **Physical Data Independence:** The ability to change the physical storage details without changing the conceptual schema. *Example:* Moving the database from a magnetic HDD to a fast NVMe SSD, or changing an index from a B-Tree to a Hash index. The application tier has no idea this happened; it just notices the queries are suddenly faster.
+
+### The Entity-Relationship (ER) Model in Detail
+Before writing any SQL, you must design the database. The ER model is a high-level conceptual data model used during the requirements analysis phase.
+*   **Entity:** A real-world object with an independent existence (e.g., `Employee`, `Department`). Represented by rectangles in ER diagrams.
+    *   **Strong Entity:** Has a primary key and can exist independently (e.g., `Employee`).
+    *   **Weak Entity:** Cannot exist without a strong entity. It relies on an identifying relationship. (e.g., an `Employee_Dependent` like a child. If the Employee is deleted, the Dependent record must also be deleted). Represented by double rectangles.
+*   **Attributes:** Properties describing the entity (e.g., `Emp_ID`, `Name`, `Salary`). Represented by ovals.
+    *   *Simple Attributes:* Indivisible (e.g., `Age`).
+    *   *Composite Attributes:* Divisible into sub-parts (e.g., `Address` having `City`, `State`, `Zip`).
+    *   *Derived Attributes:* Calculated from other attributes and not physically stored (e.g., `Age` calculated on-the-fly from `Date_of_Birth`). Represented by dashed ovals.
+    *   *Multi-valued Attributes:* Can hold multiple values (e.g., `Phone_Numbers`). Represented by double ovals.
+*   **Relationship:** An association among two or more entities (e.g., Employee `Works_In` Department). Represented by diamonds.
+*   **Cardinality Ratios:** Defines the maximum number of relationship instances an entity can participate in.
+    *   **1:1 (One-to-One):** One manager manages exactly one department.
+    *   **1:N (One-to-Many):** One department has many employees, but an employee belongs to only one department.
+    *   **M:N (Many-to-Many):** Many students enroll in many courses.
+
+### The Relational Model: Edgar Codd's Rules
+Proposed by Edgar F. Codd in 1970, the relational model mathematically represents data as a collection of relations (tables).
+*   **Relation:** A two-dimensional table with columns and rows.
+*   **Tuple:** A single row representing a specific record.
+*   **Attribute:** A column representing a specific field.
+*   **Domain:** The set of allowable, atomic values for one or more attributes (e.g., the domain of `Age` might be integers between 0 and 120).
+*   **Keys (The Most Critical Concept):**
+    *   **Super Key:** Any set of attributes that uniquely identifies a tuple.
+    *   **Candidate Key:** A minimal super key. There can be multiple (e.g., `Student_ID` or `Social_Security_Number`).
+    *   **Primary Key:** The one candidate key chosen by the database designer to uniquely identify tuples in a relation.
+    *   **Foreign Key:** An attribute in one table that refers to the Primary Key in *another* table. This is the "glue" that links tables together, enforcing referential integrity.
+
+## Advanced
+
+At the enterprise level, architectural choices and logical modeling profoundly impact system performance, scalability, and maintainability. Let's look at how modern systems evolve beyond the basics.
+
+### Architectural Evolution: N-Tier, Microservices, and the Cloud
+While the traditional monolithic three-tier architecture is standard, modern enterprise systems face massive scale challenges:
+*   **Connection Pooling:** Establishing a TCP connection to a database engine is computationally expensive. In a high-traffic app, opening a new connection for every user request will crash the server. Connection pooling maintains a cache of active, long-lived database connections in the application tier. When a user requests data, the app borrows an existing connection from the pool, runs the query, and returns it instantly.
+*   **Caching Layers (Redis/Memcached):** To prevent the database from being overwhelmed, a caching layer is introduced. Frequently accessed, rarely changing data (like a user's profile picture URL or site configuration) is cached in RAM. The application checks the cache first. If there's a "cache miss," it queries the database and then stores the result in the cache for the next user.
+*   **Database Sharding:** In microservices, a single monolithic database becomes a bottleneck. Sharding involves partitioning a single logical database across multiple physical database servers. For example, a global application might shard data geographically: Users in North America are stored on US servers, while European users are stored on EU servers. This requires complex routing logic at the application tier to know *which* database to query.
+*   **Replication (Primary-Replica Architecture):** To scale read throughput, databases stream their write logs to one or more "Read Replicas". The Primary database handles all `INSERT`/`UPDATE`/`DELETE` operations. The replicas continuously sync with the Primary and handle all the `SELECT` queries. If the Primary fails, a Replica is automatically promoted to take its place (High Availability).
+
+### Advanced ER Modeling: Extended ER (EER) Features
+Real-world enterprise modeling requires EER features to represent complex relationships:
+*   **Specialization and Generalization (Inheritance):** Implementing object-oriented concepts in a relational database. For example, a `Vehicle` entity can specialize into `Car` and `Truck`. 
+    *   *Relational Mapping Strategy 1 (Single-Table):* Create one massive `Vehicles` table with a discriminator column (`vehicle_type`) and many NULL values for attributes that don't apply to specific types (e.g., `truck_payload_capacity` is NULL for a car). This allows for fast reads but wastes storage space.
+    *   *Relational Mapping Strategy 2 (Class-Table):* Create a core `Vehicles` table (with common attributes like `VIN` and `Brand`), and separate `Cars` and `Trucks` tables containing specific attributes. They are linked back to `Vehicles` via Foreign Keys. This saves space but requires expensive `JOIN` operations to assemble a complete object.
+*   **Aggregation:** Treating a relationship between entities as a single, high-level entity. For example, treating the `Interviews` relationship between a `Candidate` and a `Company` as an entity itself. This allows you to assign a third entity, an `Interviewer`, directly to the `Interviews` aggregate.
+
+### The Object-Relational Impedance Mismatch
+A major challenge in modern software engineering is the "impedance mismatch" between object-oriented application models (classes, objects, arrays in Java or Python) and relational database models (tables, rows, scalar values). 
+*   **The Problem:** Saving a complex nested JSON object (like an Order with multiple Items and Shipping Details) requires breaking it apart and executing multiple `INSERT` statements across different tables.
+*   **The Solution (ORMs):** Object-Relational Mappers (like Prisma for Node.js, Hibernate for Java, or SQLAlchemy for Python) automatically bridge this gap. They translate object-oriented code directly into raw SQL.
+*   **The Danger (N+1 Query Problem):** Relying blindly on ORMs often leads to the N+1 problem. Imagine fetching a list of 100 authors and their associated books. A poorly configured ORM might execute 1 query to fetch the 100 authors, and then execute 100 individual queries to fetch the books for each author. This cripples database performance. Advanced engineers must understand the underlying SQL generated by the ORM and use techniques like "Eager Loading" (SQL `JOIN`s) to fix it.
+
+```sql
+-- Example: Investigating Active Connections in PostgreSQL
+-- Database Administrators use system views like this to monitor connection pools and kill stalled queries.
+SELECT pid, usename, application_name, client_addr, state, query_start
+FROM pg_stat_activity 
+WHERE state = 'active'
+ORDER BY query_start DESC;
+```

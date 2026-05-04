@@ -1,0 +1,375 @@
+---
+course: web_development
+unit: 1
+status: published
+---
+
+# Unit 1: Fundamentals of HTML: The Web's Foundation
+
+Welcome, future web architects, to the very first module of your journey into web development! Today, we embark on understanding the bedrock of every website you've ever visited: **HTML**. Think of HTML not as a programming language, but as a markup language – the blueprint that defines the structure and content of web pages. Without HTML, the web would be a formless void.
+
+In this unit, we'll dissect the fundamental components of an HTML document, learning how to structure content, add essential metadata, and format text with precision and semantic meaning.
+
+---
+
+## 1. The Blueprint of the Web: HTML Document Structure
+
+Every HTML document follows a standard, hierarchical structure. It's like the skeleton of a human body, providing the framework upon which everything else is built.
+
+### The Essential Trio: `<!DOCTYPE>`, `<html>`, `<head>`, `<body>`
+
+1.  **`<!DOCTYPE html>`**: This declaration is *not* an HTML tag. It's an instruction to the web browser about what version of HTML the page is written in. For modern web development, we almost exclusively use HTML5, and this declaration ensures browsers render the page in "standards mode." It must be the very first line in your HTML document.
+
+2.  **`<html>`**: This is the **root element** of an HTML page. All other HTML elements, except for the `<!DOCTYPE>` declaration, must be descendants of the `<html>` element. It typically includes a `lang` attribute (e.g., `lang="en"`) to declare the language of the document, which is crucial for accessibility (screen readers) and search engine optimization (SEO).
+
+3.  **`<head>`**: This element contains **metadata** about the HTML document. Metadata is data about data. Content inside the `<head>` is *not* displayed on the web page itself but provides vital information to the browser, search engines, and other web services. We'll dive deeper into its contents shortly.
+
+4.  **`<body>`**: This element contains all the **visible content** of the web page. Everything you see in your browser window – text, images, videos, links, forms, etc. – resides within the `<body>` element.
+
+### Basic HTML Document Template
+
+Here's how these elements fit together:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My First HTML Page</title>
+</head>
+<body>
+    <h1>Welcome to My Website!</h1>
+    <p>This is the visible content of my web page.</p>
+</body>
+</html>
+```
+
+---
+
+## 2. The Brain and the Body: Root and Metadata Elements
+
+Let's dissect the `<html>` and `<head>` elements further, as they hold critical information for your web page's functionality and discoverability.
+
+### The Root Element: `<html>`
+
+As discussed, `<html>` is the container for all other HTML elements. Its `lang` attribute is a standard practice:
+
+*   `lang="en"`: English
+*   `lang="es"`: Spanish
+*   `lang="fr"`: French
+
+**Industry Application**: Setting the `lang` attribute correctly improves accessibility for screen readers, which can then pronounce content more accurately. It also helps search engines categorize content by language.
+
+### Metadata Elements within `<head>`
+
+The `<head>` section is where you provide instructions and information about your page without displaying it directly.
+
+1.  **`<meta>`**: The most versatile metadata element. It defines various types of metadata.
+    *   **`charset="UTF-8"`**: Absolutely essential! This specifies the character encoding for the document, ensuring that text (including special characters, emojis, and international alphabets) is displayed correctly across all browsers and operating systems. UTF-8 is the universal standard.
+    *   **`name="viewport" content="width=device-width, initial-scale=1.0"`**: Crucial for **responsive web design**. This meta tag tells browsers how to control the page's dimensions and scaling.
+        *   `width=device-width`: Sets the width of the viewport to the width of the device.
+        *   `initial-scale=1.0`: Sets the initial zoom level when the page is first loaded.
+        This ensures your website looks good on mobile phones, tablets, and desktops.
+    *   **`name="description" content="A brief summary of my awesome website."`**: Provides a short description of the page's content. This is often displayed by search engines in their results, making it vital for SEO.
+    *   **`name="keywords" content="html, web development, tutorial"`**: (Less critical for SEO now, but still used by some older systems) Provides keywords relevant to the page's content.
+    *   **Open Graph (`og:`) and Twitter Cards (`twitter:`):** These are specialized meta tags used by social media platforms (Facebook, Twitter, LinkedIn, etc.) to control how your page appears when shared. They define the title, description, image, and URL that will be displayed.
+        ```html
+        <meta property="og:title" content="My Amazing Article">
+        <meta property="og:description" content="Read about the wonders of HTML.">
+        <meta property="og:image" content="https://example.com/image.jpg">
+        <meta property="og:url" content="https://example.com/article">
+        <meta name="twitter:card" content="summary_large_image">
+        ```
+        **Industry Application**: These are critical for social media marketing and ensuring your content looks professional and inviting when shared.
+
+2.  **`<title>`**: Defines the title of the HTML document, which appears in the browser tab or window title bar. It's also what search engines display as the main link in their results.
+    *   **Standard Practice**: Make titles concise, descriptive, and include relevant keywords for SEO. Each page should have a unique title.
+
+3.  **`<link>`**: Used to link external resources to the HTML document.
+    *   **`rel="stylesheet" href="styles.css"`**: Links an external CSS stylesheet, which defines the visual presentation of your page. This is the standard and most efficient way to apply styles.
+    *   **`rel="icon" href="favicon.ico"`**: Links a favicon (the small icon displayed in the browser tab).
+
+4.  **`<style>`**: Allows you to embed CSS directly within the HTML document. While useful for small, page-specific styles, it's generally better practice to use external stylesheets for larger projects for maintainability and caching benefits.
+
+5.  **`<script>`**: Used to embed or link JavaScript code, which adds interactivity and dynamic behavior to your web page.
+    *   **`src="script.js"`**: Links an external JavaScript file.
+    *   **`<script>alert('Hello!');</script>`**: Embeds inline JavaScript.
+    *   **Standard Practice**: For performance, `<script>` tags are often placed just before the closing `</body>` tag or use the `defer` or `async` attributes to prevent blocking page rendering.
+
+### Comprehensive `<head>` Example
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced HTML Page - Unit 1 Curriculum</title>
+    <meta name="description" content="A comprehensive guide to HTML fundamentals for B.Tech CSE students.">
+    <meta name="keywords" content="HTML, web development, frontend, B.Tech, CSE, curriculum">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://your-university.com/unit1">
+    <meta property="og:title" content="HTML Fundamentals - Unit 1">
+    <meta property="og:description" content="Master the basics of HTML document structure, metadata, and text formatting.">
+    <meta property="og:image" content="https://your-university.com/images/html-unit1-banner.jpg">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://your-university.com/unit1">
+    <meta name="twitter:title" content="HTML Fundamentals - Unit 1">
+    <meta name="twitter:description" content="Master the basics of HTML document structure, metadata, and text formatting.">
+    <meta name="twitter:image" content="https://your-university.com/images/html-unit1-banner.jpg">
+
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="icon" href="images/favicon.ico" type="image/x-icon">
+    
+    <!-- Inline styles (generally for small, specific cases) -->
+    <style>
+        body { font-family: 'Arial', sans-serif; }
+    </style>
+</head>
+<body>
+    <!-- Content goes here -->
+</body>
+</html>
+```
+
+**Common Optimizations**:
+*   **Keep `<head>` lean**: Only include essential metadata and links. Too many external resources can slow down initial page load.
+*   **External CSS/JS**: Prefer linking external stylesheets and scripts over inline `<style>` and `<script>` blocks. This allows browsers to cache these files, improving performance on subsequent page visits.
+*   **Critical CSS**: For very fast initial renders, some developers inline "critical CSS" (styles needed for the above-the-fold content) directly in the `<head>` and load the rest externally.
+
+---
+
+## 3. Structuring Content with Headings and Paragraphs
+
+Now that we have our document's foundation and metadata, let's add some visible content! Headings and paragraphs are the most basic building blocks for organizing text.
+
+### Headings: `<h1>` to `<h6>`
+
+HTML provides six levels of headings, from `<h1>` (the most important) to `<h6>` (the least important). They are used to define the structure and hierarchy of your content.
+
+*   `<h1>`: Main title of the page. There should generally be only *one* `<h1>` per page.
+*   `<h2>`: Major sections within the page.
+*   `<h3>`: Subsections within `<h2>` sections.
+*   `<h4>`, `<h5>`, `<h6>`: Further subdivisions.
+
+**Syntax**:
+
+```html
+<h1>Main Page Title</h1>
+<h2>Section Title</h2>
+<h3>Subsection Title</h3>
+<h4>Sub-subsection Title</h4>
+<h5>Even Smaller Title</h5>
+<h6>Least Important Title</h6>
+```
+
+**Standard Practices & Industry Applications**:
+*   **Semantic Hierarchy**: Use headings to create a logical outline of your content. Don't skip levels (e.g., don't go directly from `<h1>` to `<h3>`). This is crucial for accessibility (screen readers use heading structure to navigate) and SEO (search engines understand your content's structure).
+*   **Not for Styling**: While browsers apply default styles to headings (larger font size, bold), their primary purpose is semantic. Never use a heading tag just to make text bold or larger; use CSS for visual styling.
+
+### Paragraphs: `<p>`
+
+The `<p>` element is used to define a block of text, a paragraph. Browsers typically render paragraphs with some space above and below them.
+
+**Syntax**:
+
+```html
+<p>This is the first paragraph of my document. It contains some introductory text about the topic at hand.</p>
+<p>Here is a second paragraph. It continues the discussion and provides more details or examples.</p>
+```
+
+**Standard Practices**:
+*   **Semantic Grouping**: Use `<p>` to group related sentences into logical blocks.
+*   **Avoid Empty Paragraphs**: Don't use `<p>` tags just to create vertical space; use CSS for spacing (margins, padding).
+
+---
+
+## 4. Adding Emphasis and Meaning: Text Formatting Elements
+
+HTML offers a rich set of elements to format text, adding emphasis, meaning, and specific semantic roles. It's crucial to distinguish between elements that convey *meaning* (semantic) and those that primarily apply *visual style* (presentational). Modern web development strongly favors semantic HTML.
+
+### Semantic Text Formatting (Recommended)
+
+These tags convey meaning to browsers, search engines, and assistive technologies.
+
+*   **`<strong>`**: Indicates strong importance or urgency. Text is typically rendered in bold.
+    ```html
+    <p><strong>Warning:</strong> Do not proceed without supervision.</p>
+    ```
+*   **`<em>`**: Indicates emphasis. Text is typically rendered in italics.
+    ```html
+    <p>I really <em>love</em> learning HTML!</p>
+    ```
+*   **`<mark>`**: Represents text highlighted or marked for reference purposes.
+    ```html
+    <p>Search results for <mark>HTML fundamentals</mark>.</p>
+    ```
+*   **`<small>`**: Represents side comments, copyright, or legal text. Text is typically rendered in a smaller font size.
+    ```html
+    <p><small>&copy; 2023 My Awesome Website. All rights reserved.</small></p>
+    ```
+*   **`<del>`**: Represents text that has been deleted from a document. Text is typically rendered with a strikethrough.
+    ```html
+    <p>Original price: <del>$29.99</del> Now: $19.99</p>
+    ```
+*   **`<ins>`**: Represents text that has been inserted into a document. Text is typically underlined. (Often used with `<del>` for revisions).
+    ```html
+    <p>Revised: <del>Old text</del> <ins>New text</ins></p>
+    ```
+*   **`<sub>`**: Represents subscript text (e.g., for chemical formulas).
+    ```html
+    <p>Water is H<sub>2</sub>O.</p>
+    ```
+*   **`<sup>`**: Represents superscript text (e.g., for footnotes or exponents).
+    ```html
+    <p>E = mc<sup>2</sup></p>
+    ```
+*   **`<abbr>`**: Represents an abbreviation or acronym. The full description can be provided in the `title` attribute.
+    ```html
+    <p>The <abbr title="HyperText Markup Language">HTML</abbr> is fundamental.</p>
+    ```
+*   **`<cite>`**: Represents the title of a creative work (e.g., a book, song, film). Text is typically rendered in italics.
+    ```html
+    <p>As stated in <cite>The Hitchhiker's Guide to the Galaxy</cite>.</p>
+    ```
+*   **`<code>`**: Represents a short fragment of computer code.
+    ```html
+    <p>Use the `console.log()` function to debug.</p>
+    ```
+*   **`<samp>`**: Represents sample output from a computer program.
+    ```html
+    <p>The program returned: <samp>Error: File not found</samp>.</p>
+    ```
+*   **`<kbd>`**: Represents user input, typically from a keyboard.
+    ```html
+    <p>Press <kbd>Ctrl</kbd> + <kbd>C</kbd> to copy.</p>
+    ```
+*   **`<var>`**: Represents a variable in a mathematical expression or programming context.
+    ```html
+    <p>If <var>x</var> = <var>y</var> + <var>z</var>, then...</p>
+    ```
+*   **`<pre>`**: Represents preformatted text. Text inside a `<pre>` element is displayed in a fixed-width font (like Courier) and preserves both spaces and line breaks. Useful for displaying code blocks or ASCII art.
+    ```html
+    <pre>
+    function greet(name) {
+        console.log("Hello, " + name + "!");
+    }
+    </pre>
+    ```
+
+### Presentational Text Formatting (Use with Caution, Prefer CSS)
+
+These tags primarily affect visual appearance without adding semantic meaning. While they still work, it's generally better to achieve these styles using CSS for better separation of concerns and maintainability.
+
+*   **`<b>`**: Bold text. Use `<strong>` if the text is important.
+*   **`<i>`**: Italic text. Use `<em>` if the text is emphasized, or `<cite>` for titles.
+*   **`<u>`**: Underlined text. Can be confused with links; use CSS `text-decoration: underline;` if purely for style.
+*   **`<s>`**: Strikethrough text. Use `<del>` if the text is deleted.
+
+**Industry Best Practice**: Always prioritize semantic HTML. It improves accessibility, SEO, and makes your code more meaningful and easier to maintain. If you just want to change the visual style without conveying extra meaning, use CSS.
+
+---
+
+## 5. The Layout Foundation: Block-level vs. Inline Elements
+
+Understanding the difference between block-level and inline elements is fundamental to controlling the layout of your web pages. This distinction dictates how elements behave in the document flow.
+
+### Block-level Elements
+
+*   **Characteristics**:
+    *   Always start on a **new line**.
+    *   Take up the **full available width** of their parent container (unless a specific width is set).
+    *   Can have `height`, `width`, `margin`, and `padding` properties applied to them.
+    *   Can contain other block-level elements and inline elements.
+*   **Common Examples**:
+    *   `<div>` (generic container)
+    *   `<p>` (paragraph)
+    *   `<h1>` - `<h6>` (headings)
+    *   `<ul>`, `<ol>`, `<li>` (lists)
+    *   `<form>` (form)
+    *   `<header>`, `<nav>`, `<main>`, `<article>`, `<section>`, `<footer>` (semantic layout elements, introduced later)
+
+**Visual Analogy**: Think of block-level elements like individual bricks in a wall. Each brick occupies its own horizontal space and stacks vertically.
+
+```html
+<div style="background-color: lightblue; padding: 10px; margin-bottom: 5px;">
+    This is a block-level div. It takes up the full width.
+</div>
+<p style="background-color: lightgreen; padding: 10px;">
+    This is a block-level paragraph. It also starts on a new line.
+</p>
+```
+
+### Inline Elements
+
+*   **Characteristics**:
+    *   Do **not** start on a new line. They flow with the surrounding text.
+    *   Only take up as much **width as necessary** for their content.
+    *   Cannot directly set `width` or `height`.
+    *   `margin-top` and `margin-bottom` have no effect; `padding-top` and `padding-bottom` affect visual space but not layout flow.
+    *   Can only contain data and other inline elements.
+*   **Common Examples**:
+    *   `<span>` (generic container for inline text)
+    *   `<a>` (anchor/link)
+    *   `<strong>`, `<em>`, `<b>`, `<i>` (text formatting)
+    *   `<img>` (image)
+    *   `<input>`, `<label>`, `<select>`, `<textarea>` (form controls)
+    *   `<br>` (line break)
+
+**Visual Analogy**: Think of inline elements like words in a sentence. They flow next to each other until the line ends, then wrap to the next line.
+
+```html
+<p>This is some <span style="background-color: yellow; padding: 3px;">inline text</span> within a paragraph.
+    And here is an <a href="#" style="background-color: orange; padding: 3px;">inline link</a>.</p>
+```
+
+### The `display` CSS Property
+
+The default behavior of an element (block or inline) can be changed using the `display` CSS property. This is incredibly powerful for layout.
+
+*   `display: block;`: Makes an inline element behave like a block-level element.
+*   `display: inline;`: Makes a block-level element behave like an inline element.
+*   `display: inline-block;`: A hybrid! Behaves like an inline element (flows with text) but can have `width`, `height`, `margin`, and `padding` applied like a block element. This is very common for creating grids or aligning elements.
+*   `display: none;`: Hides the element completely from the page, removing it from the document flow.
+
+**Industry Application**: Understanding block vs. inline is crucial for CSS layout. For instance, navigation links (`<a>` elements, which are inline by default) are often styled with `display: block;` or `display: inline-block;` within a list (`<li>`) to allow them to take up more space and be styled with padding and margins effectively.
+
+---
+
+## Key Takeaways
+
+*   **HTML is the structure**: It defines the content and organization of a web page.
+*   **`<!DOCTYPE html>`** is essential for standards mode rendering.
+*   **`<html>`** is the root, with `lang` for accessibility and SEO.
+*   **`<head>`** contains vital metadata (charset, viewport, title, description, links to CSS/JS).
+*   **`<body>`** holds all visible content.
+*   **Headings (`<h1>`-`<h6>`)** provide semantic structure, not just visual size.
+*   **Paragraphs (`<p>`)** group blocks of text.
+*   **Semantic text formatting** (`<strong>`, `<em>`, `<mark>`, etc.) is preferred over purely presentational tags (`<b>`, `<i>`) for meaning, accessibility, and SEO.
+*   **Block-level elements** (e.g., `<div>`, `<p>`) start new lines and take full width; **inline elements** (e.g., `<span>`, `<a>`) flow with text and take only necessary width.
+*   The `display` CSS property can alter an element's default block/inline behavior.
+
+---
+
+## Challenge Yourself!
+
+Create a simple HTML page that includes:
+1.  The correct `<!DOCTYPE>` and `<html>` with a `lang` attribute.
+2.  A `<head>` section with:
+    *   `charset` and `viewport` meta tags.
+    *   A descriptive `<title>`.
+    *   A `description` meta tag.
+    *   An Open Graph `og:title` meta tag.
+3.  A `<body>` section with:
+    *   An `<h1>` for the main page title.
+    *   At least two `<h2>` sections.
+    *   Multiple `<p>` elements.
+    *   Examples of `<strong>`, `<em>`, `<mark>`, `<sub>`, `<sup>`, and `<code>` elements.
+    *   Demonstrate the difference between a `<div>` (block) and a `<span>` (inline) by giving them distinct background colors using inline `style` attributes.
+
+Experiment with nesting these elements and observe how they render in your browser. Pay close attention to how block-level elements stack and inline elements flow. Good luck!

@@ -1,0 +1,166 @@
+---
+course: dbms
+unit: 2
+status: published
+---
+
+# Unit 2: Relational Model and Algebra
+
+Before learning the syntax of SQL, it's crucial to understand the mathematical foundation that powers it: the **Relational Model** and **Relational Algebra**. Relational algebra is a procedural query language that takes instances of relations as input and yields instances of relations as output. It provides the theoretical underpinnings for query execution and optimization in modern databases.
+
+## Beginner
+
+Imagine you have a giant spreadsheet containing thousands of rows of customer data. If you want to find all customers from "New York", how do you filter it? In the world of databases, we don't just "filter" or "sort" arbitrarily; we use specific mathematical operations to "slice and dice" tables with perfect predictability.
+
+### The Relational Model
+The relational model, introduced by Edgar Codd, organizes data into tables. To speak the language of database engineers, you must learn the terminology:
+*   **Relation:** A table (e.g., the `Students` table).
+*   **Tuple:** A single row in a table (e.g., the data for one specific student). It represents a single entity instance.
+*   **Attribute:** A column in a table (e.g., the `Age` column). It represents a property of the entity.
+*   **Degree:** The total number of attributes (columns) in a relation.
+*   **Cardinality:** The total number of tuples (rows) in a relation.
+
+### Basic Relational Algebra Operations
+Relational algebra consists of a set of operations that manipulate tables. The result of any relational algebra operation is *always* another new table. This allows operations to be chained together. The most fundamental ones are:
+
+1.  **Selection (sigma):** This operation filters the **rows** of a table horizontally. It's like applying a filter in Excel. You specify a condition, and it returns only the rows that meet that condition.
+    *   *Example:* Give me all students whose age is greater than 18.
+    *   *Notation:* `sigma(age > 18)(Students)`
+
+2.  **Projection (pi):** This operation filters the **columns** of a table vertically. It allows you to select specific columns and discard the rest. An important mathematical property of Projection is that it automatically removes duplicate rows from the resulting table to maintain the mathematical definition of a "set".
+    *   *Example:* I only want to see the names and emails of all students, I don't care about their age or address.
+    *   *Notation:* `pi(name, email)(Students)`
+
+3.  **Union (∪):** Combines the rows of two tables into one, removing any exact duplicates. 
+    *   *Crucial Rule:* The two tables must be "union-compatible." This means they must have the exact same number of columns, and the corresponding columns must have matching data types. You cannot union a table of `Students (Name, Age)` with a table of `Courses (Course_ID, Credits)`.
+
+4.  **Set Difference (-):** Returns the rows that exist in the first table but are *not* present in the second table. Like Union, both tables must be union-compatible.
+
+5.  **Cartesian Product (×):** Combines every row in the first table with every row in the second table. If Table A has 5 rows and Table B has 10 rows, the result has 50 rows. It's rarely used on its own because it creates massive, mostly useless tables, but it is the absolute foundation for how "Joins" are calculated internally.
+
+## Intermediate
+
+For computer science students, transitioning from the pure mathematics of relational algebra to the practical syntax of SQL is the key to mastering database interactions. SQL (Structured Query Language) is the practical implementation of relational algebra.
+
+### Translating Algebra to SQL
+
+Relational algebra maps directly to the clauses of a standard SQL `SELECT` statement.
+
+1.  **Selection (sigma) translates to the `WHERE` clause:**
+    *   *Algebra:* `sigma(Salary > 50000)(Employee)`
+    *   *SQL:*
+    ```sql
+    SELECT * FROM Employee WHERE Salary > 50000;
+    ```
+
+2.  **Projection (pi) translates to the `SELECT` clause:**
+    *   *Algebra:* `pi(Name, Department)(Employee)`
+    *   *SQL:*
+    ```sql
+    -- Note: Standard SQL SELECT does not automatically remove duplicates.
+    -- To perfectly mimic mathematical Projection, you must use DISTINCT.
+    SELECT DISTINCT Name, Department FROM Employee;
+    ```
+
+3.  **Combining Operations (Composition):**
+    *   *Algebra:* `pi(Name)(sigma(Salary > 50000)(Employee))`
+    *   *Concept:* First, filter the rows where salary is > 50k. Then, from that temporary result, extract only the Name column.
+    *   *SQL:*
+    ```sql
+    SELECT Name FROM Employee WHERE Salary > 50000;
+    ```
+
+### Set Operations in SQL
+SQL directly supports the mathematical set operations from relational algebra:
+*   **UNION:** Combines result sets of two queries and removes duplicates.
+    ```sql
+    SELECT Name FROM Current_Students
+    UNION
+    SELECT Name FROM Alumni;
+    ```
+*   **UNION ALL:** Combines result sets but *keeps* duplicates. This is much faster than `UNION` because the database doesn't have to spend CPU cycles sorting and filtering out duplicate rows.
+*   **INTERSECT:** Returns only the rows that appear in *both* queries.
+*   **EXCEPT (or MINUS):** Returns rows from the first query that are not present in the second query.
+
+### SQL Sublanguages
+SQL is not just for querying; it is a comprehensive language divided into four main categories:
+1.  **DDL (Data Definition Language):** Defines the database structure. DDL commands auto-commit immediately in most engines.
+    ```sql
+    CREATE TABLE Students (
+        ID INT PRIMARY KEY,
+        Name VARCHAR(100) NOT NULL,
+        Major VARCHAR(50)
+    );
+    -- Adding a column later
+    ALTER TABLE Students ADD Enrollment_Date DATE;
+    -- Destroying the table
+    DROP TABLE Students;
+    ```
+2.  **DML (Data Manipulation Language):** Manipulates the data inside the structures.
+    ```sql
+    INSERT INTO Students (ID, Name, Major) VALUES (1, 'Alice', 'Computer Science');
+    UPDATE Students SET Major = 'Physics' WHERE ID = 1;
+    DELETE FROM Students WHERE ID = 1;
+    ```
+3.  **DQL (Data Query Language):** Queries data. The `SELECT` statement.
+4.  **TCL (Transaction Control Language):** Manages transactions safely (`COMMIT`, `ROLLBACK`).
+
+### Integrity Constraints in SQL
+Constraints guarantee data accuracy and prevent invalid data from entering the system. They are the enforcers of business rules at the database level.
+*   **NOT NULL:** Ensures a column cannot be empty.
+*   **UNIQUE:** Ensures all values in a column are distinct.
+*   **PRIMARY KEY:** Uniquely identifies each row. It is mathematically equivalent to `NOT NULL` + `UNIQUE`. A table can only have one.
+*   **FOREIGN KEY:** Enforces referential integrity between two tables. It ensures you cannot link to a record that doesn't exist.
+    ```sql
+    CREATE TABLE Enrollments (
+        EnrollmentID INT PRIMARY KEY,
+        StudentID INT,
+        CourseID INT,
+        -- The StudentID must exist in the Students table!
+        FOREIGN KEY (StudentID) REFERENCES Students(ID) ON DELETE CASCADE
+    );
+    ```
+*   **CHECK:** Validates data against a specific boolean condition before insertion.
+    ```sql
+    CREATE TABLE Products (
+        Price DECIMAL(10, 2),
+        CHECK (Price >= 0) -- Prevents negative prices
+    );
+    ```
+
+## Advanced
+
+Understanding the mathematical foundation allows advanced engineers to write highly optimized queries and perform complex schema operations without causing system downtime.
+
+### Relational Algebra Optimization (The Query Planner)
+When you submit a SQL query, the database engine parses it into an internal abstract syntax tree based on relational algebra. The **Query Optimizer** then applies heuristic rules to transform this algebraic tree into an equivalent, but much faster, execution plan. 
+
+*   **Push-down Selections:** This is the most crucial optimization technique. The optimizer rewrites the algebra tree to move Selection (sigma) operations as far down the tree as possible, directly to the base tables. 
+    *   *Why?* It radically reduces the number of rows that flow upwards into expensive operations like Joins or Cartesian Products. Filtering out 90% of the data *before* joining two tables is exponentially faster than joining massive tables and filtering the result afterwards.
+*   **Push-down Projections:** Discarding unused columns early saves memory bandwidth during query execution.
+
+### Safe DDL Operations and Schema Migrations
+In production environments with massive tables, running DDL commands (like `ALTER TABLE`) can be incredibly dangerous.
+*   **Table Locking:** Many DDL operations require an `ACCESS EXCLUSIVE` lock. This completely blocks all reads and writes to the table. If you alter a table with 50 million rows, the operation might take 20 minutes, causing a 20-minute total application outage.
+*   **Online Schema Changes (OSC):** To avoid downtime, enterprise teams use specialized OSC tools like `gh-ost` (GitHub's Online Schema Migrations) or `pt-online-schema-change`. 
+    *   *How it works:* They create an empty "ghost" table with the new target schema. They slowly copy data from the live table in small chunks to avoid locking. They simultaneously capture real-time updates happening to the live table via replication logs and apply them to the ghost table. Finally, they perform an atomic rename swap of the two tables in milliseconds.
+*   **Migration Frameworks:** Tools like Prisma Migrate, Flyway, or Liquibase treat schema changes as code. Migrations are written as version-controlled scripts and applied deterministically in CI/CD pipelines, ensuring the database schema matches the application code perfectly across Dev, Staging, and Production environments.
+
+### Advanced DML: Bulk Operations and Upserts
+Executing thousands of individual `INSERT` statements in a `for` loop from your application code is a massive anti-pattern. The network latency overhead and transaction logging for each individual statement will cripple performance.
+
+*   **Bulk Inserts:** Grouping multiple records into a single command is vastly more efficient.
+    ```sql
+    -- Standard Bulk Insert
+    INSERT INTO Students (ID, Name) VALUES (1, 'Alice'), (2, 'Bob'), (3, 'Charlie');
+    ```
+    For loading massive datasets (e.g., millions of rows from a CSV), databases offer native bulk loading tools (like the `COPY` command in PostgreSQL) which bypass standard SQL parsing overhead and write binary data directly to disk.
+
+*   **Upserts (Merge Operations):** A very common pattern is "insert this row, but if it already exists based on a unique key, update it instead." Doing this manually in application logic requires two queries (`SELECT` then `INSERT/UPDATE`) and is vulnerable to race conditions. SQL provides native, atomic upsert capabilities:
+    ```sql
+    -- PostgreSQL Upsert Example
+    INSERT INTO user_logins (user_id, login_count) 
+    VALUES (42, 1) 
+    ON CONFLICT (user_id) 
+    DO UPDATE SET login_count = user_logins.login_count + 1;
+    ```

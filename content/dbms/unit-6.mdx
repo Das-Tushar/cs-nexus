@@ -1,0 +1,90 @@
+---
+course: dbms
+unit: 6
+status: published
+---
+
+# Unit 6: Indexing and Storage Mechanisms
+
+A database might have the perfect relational schema and strict concurrency controls, but if it takes 15 minutes to find a user's profile, the system is a failure. This unit explores how data is physically stored on disk and the ingenious data structures—indexes and hashes—used to retrieve it in milliseconds.
+
+## Beginner
+
+Imagine trying to find the word "Database" in a massive 5,000-page dictionary that doesn't have alphabetical sorting. The words are just written down randomly in the order they were thought of. You would have to read every single word on every single page until you found it. This is called a **Full Table Scan**, and in databases, it is painfully slow and resource-intensive.
+
+How do real dictionaries solve this? They sort the words alphabetically, and they provide an index (like the letters A-Z printed on the edge of the pages) allowing you to jump directly to the "D" section.
+
+Databases do the exact same thing using an **Index**.
+
+### What is an Index?
+An index is a separate, hidden data structure created by the database engine specifically to speed up data retrieval. 
+
+When you tell the database, "Create an index on the `Email_Address` column," the database creates a specialized lookup table in the background. Now, when a user logs in, instead of scanning a million rows one by one, the database checks the index, finds the exact physical location of that email on the hard drive, and jumps straight to it.
+
+```sql
+-- Creating an index in SQL
+CREATE INDEX idx_user_email ON Users(Email_Address);
+```
+
+### The Cost of Indexing: The Trade-off
+If indexes are so incredibly fast, why don't we just index every single column in every table? 
+
+1.  **Storage Space:** Indexes are physical data structures. They take up extra space on the hard drive. Indexing every column could make your database file 3x or 4x larger.
+2.  **Write Performance Penalty:** This is the critical issue. Every time you add (`INSERT`), update (`UPDATE`), or delete (`DELETE`) a row in the main table, the database *also* has to update the index to keep it synchronized. If you have 20 indexes on a table, a simple 1-millisecond `INSERT` statement suddenly becomes a 20-millisecond operation. You trade write speed and storage space for blazing-fast read speed.
+
+## Intermediate
+
+For computer science students, understanding the underlying data structures that make up an index is crucial. The goal of any database index is to minimize **Disk I/O** (the physical act of reading blocks of data from the hard drive), which is millions of times slower than reading from RAM.
+
+The vast majority of relational databases use a structure called a **B-Tree** (Balanced Tree).
+
+### B-Trees and B+ Trees
+A B-Tree is a self-balancing search tree designed specifically to minimize disk reads. It keeps data sorted and allows searches, sequential access, insertions, and deletions in logarithmic time $O(\log n)$.
+
+*   **The Structure:** It consists of a Root node at the top, Internal nodes in the middle, and Leaf nodes at the bottom. Data pointers are stored inside the tree nodes. The tree remains "balanced," meaning the path from the root to any leaf node is always the exact same length, guaranteeing consistent, predictable query times.
+*   **B+ Trees (The Industry Standard):** Most relational databases (like PostgreSQL, MySQL/InnoDB) actually use a variant called a B+ Tree. The key differences are:
+    1.  A B+ Tree *only* stores the actual data pointers in the bottom-most Leaf nodes. The internal nodes only contain routing keys to guide the search. This allows internal nodes to hold more routing keys, making the tree shallower and reducing disk seeks.
+    2.  All the leaf nodes are linked together in a continuous sequence (a linked list).
+*   **Why B+ Trees?** Because the leaf nodes are linked, B+ Trees are exceptional for **range queries**. If you want `SELECT * WHERE age BETWEEN 20 AND 30`, the database traverses the tree once to find 20, and then simply walks horizontally across the linked list of leaf nodes until it hits 30. It doesn't have to traverse the tree vertically over and over.
+
+### Clustered vs. Non-Clustered Indexes
+Understanding this distinction is vital for physical database design and performance tuning.
+
+*   **Clustered Index:** This dictates the *actual physical order* of the data rows on the hard drive. Because data can only be physically sorted one way, a table can only have **one** clustered index (usually automatically created on the Primary Key). If you search using the clustered index, once you find the key in the index, you instantly have the entire row.
+*   **Non-Clustered Index (Secondary Index):** This is a separate structure from the data rows. It's like the index at the back of a textbook. It contains the indexed column values and a pointer back to the actual data row (usually pointing to the Primary Key value). A table can have many non-clustered indexes. Searching via a non-clustered index takes an extra step: find the pointer in the index, then follow the pointer to fetch the rest of the row data.
+
+## Advanced
+
+While B+ Trees are excellent for general-purpose sorting and range queries, highly specific workloads require different storage and retrieval mechanisms.
+
+### Hashing
+If you only ever need exact matches (e.g., `WHERE user_id = 42`) and never need range queries (e.g., `WHERE age > 18`), Hashing is theoretically faster than a B-Tree. It offers an average $O(1)$ constant lookup time.
+*   **How it works:** The database passes the search key through a mathematical "Hash Function". This function outputs a specific memory bucket address where the data is stored.
+*   **Static Hashing:** The number of buckets is fixed. If a bucket gets too full, it overflows into linked overflow buckets, degrading performance.
+*   **Dynamic (Extendible) Hashing:** The number of buckets grows and shrinks dynamically as data is inserted and deleted, preventing overflow chains and maintaining $O(1)$ performance, though resizing the hash table carries a high computational cost.
+*   *Note:* Standard relational databases rarely use Hash Indexes on disk (PostgreSQL supports them, but discourages them). However, Hash Tables are used extensively *in-memory* during query execution (e.g., Hash Joins for joining unsorted tables).
+
+### Composite Indexes and the Left-Prefix Rule
+When creating an index on multiple columns, the order matters immensely.
+
+```sql
+-- Creating a composite index on last_name, then first_name
+CREATE INDEX idx_user_names ON Users(last_name, first_name);
+```
+Because B-Trees are ordered left-to-right, this index accelerates queries filtering on `last_name`, or `last_name AND first_name`. However, it is completely useless for a query filtering *only* by `first_name`. This is known as the left-prefix rule. If you search the phone book for "John", the index doesn't help because it's sorted by last name first.
+
+### Covering Indexes and Index-Only Scans
+This is a massive advanced optimization technique. If your query is:
+```sql
+SELECT first_name, last_name FROM users WHERE last_name = 'Smith';
+```
+And you have a composite non-clustered index on `(last_name, first_name)`, the database can execute a "Covering Index Scan".
+
+Because all the data requested by the `SELECT` clause (`first_name`, `last_name`) is physically present *inside* the index structure itself, the database completely skips the final step of following the pointer to the main table. It returns the data directly from the index, drastically reducing disk I/O and latency.
+
+### Bitmap Indexes
+Standard B-Trees fail horribly when dealing with "low cardinality" columns—columns with very few unique values, like `Gender` (M/F) or `Status` (Active/Inactive/Banned). If an index search tells the database that 50% of the table matches the query, the optimizer will usually ignore the index entirely and perform a full table scan, determining the index lookups are too inefficient.
+
+*   **The Solution:** Bitmap indexes use a bit string (an array of 0s and 1s) for each distinct value. 
+*   **Use Case:** Highly efficient for Data Warehousing (OLAP) and complex analytical queries with multiple low-cardinality filters (e.g., `WHERE status = 'Active' AND gender = 'M' AND region = 'North'`). The database simply performs rapid bitwise `AND`/`OR` operations on the bitmaps in the CPU. 
+*   **The Drawback:** They are terrible for high-transaction (OLTP) environments because updating a single row requires locking massive portions of the bitmap, crippling concurrent writes. Oracle is famous for its robust implementation of bitmap indexes.

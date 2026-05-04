@@ -1,0 +1,89 @@
+---
+course: c_programming
+unit: 6
+status: published
+---
+
+# Unit 6: Derived Types and C++ Basics
+
+As your programs grow larger and more complex, relying solely on basic data types like `int` and `char` becomes impossible. You need ways to group related data together. C provides powerful tools for this, which lay the groundwork for Object-Oriented Programming (OOP) in C++.
+
+## Beginner
+
+Imagine you are writing a video game and you need to store information about the player. The player has a name (text), a health score (number), and a level (number).
+
+If you only use basic variables, you have to create separate variables: `playerName`, `playerHealth`, `playerLevel`. If you have 10 players, this gets chaotic very fast.
+
+### Structures (structs)
+A **Structure** in C lets you create your own custom data type by bundling different variables together into one neat package. 
+It's like a filing cabinet folder. You can create a "Player" folder that holds the name, health, and level all together. When you want to pass player data around, you just hand over the whole folder.
+
+### The Bridge to C++
+C is a "Procedural" language—it focuses on functions and step-by-step actions. 
+C++ is an extension of C that introduces **Object-Oriented Programming (OOP)**. 
+Instead of just having a `Player` structure that holds data, C++ introduces **Classes**. A Class is like a super-powered Structure. It holds the data (name, health), but it *also* holds the functions (actions) the player can do, like `jump()` or `attack()`. The actual player in the game created from this class blueprint is called an **Object**.
+
+## Intermediate
+
+Mastering derived data types is essential for structuring complex data efficiently.
+
+### Structures (`struct`)
+A `struct` groups logically related variables (called members) of potentially different data types under a single name.
+```c
+struct Student {
+    int id;
+    char name[50];
+    float gpa;
+};
+
+// Creating a structure variable
+struct Student student1;
+student1.id = 12345;
+strcpy(student1.name, "Alice");
+student1.gpa = 3.8;
+```
+*   **Typedef:** You can use `typedef` to create an alias, so you don't have to write the word `struct` every time.
+    ```c
+    typedef struct {
+        int x;
+        int y;
+    } Point;
+    
+    Point p1; // Much cleaner!
+    ```
+
+### Unions
+A `union` is syntactically identical to a `struct`, but it behaves very differently in memory.
+In a `struct`, every member gets its own separate memory space. If a struct has an `int` (4 bytes) and a `float` (4 bytes), the struct takes at least 8 bytes.
+In a `union`, all members *share the exact same memory location*. The size of the union is simply the size of its largest member. You can only use one member at a time. This is used in embedded systems to save memory when you know a variable will only hold one type of data at any given moment.
+
+### Introduction to C++ Basics
+C++ was designed by Bjarne Stroustrup as "C with Classes." It is almost entirely backward compatible with C.
+*   **Classes vs. Structs:** In C++, `struct` and `class` are nearly identical. The only difference is default visibility: members of a `class` are `private` by default (hidden from the outside), while members of a `struct` are `public` by default.
+*   **Objects:** An object is an instance of a class. It contains state (member variables) and behavior (member functions/methods).
+*   **Methods:** Functions defined inside a class. They automatically have access to the object's internal data.
+
+## Advanced
+
+Understanding the memory layout of derived types and the core pillars of OOP is critical for transitioning from C to modern software architecture.
+
+### Advanced Structure Memory Layout
+When the C compiler allocates memory for a `struct`, it doesn't always pack the members tightly together. CPUs read memory much faster if the data is aligned to specific byte boundaries (e.g., 4-byte or 8-byte boundaries).
+To achieve this, the compiler inserts invisible "padding" bytes between structure members.
+```c
+struct Example {
+    char a;      // 1 byte
+                 // 3 bytes of invisible padding added here
+    int b;       // 4 bytes
+    char c;      // 1 byte
+                 // 3 bytes of invisible padding added here
+};
+```
+While you might expect `sizeof(struct Example)` to be 6 bytes (1+4+1), it will likely be 12 bytes. For network programming or binary file writing, this padding is disastrous. Engineers must use compiler-specific directives (like `#pragma pack(1)`) to force the compiler to eliminate padding, or carefully order struct members from largest to smallest to minimize it.
+
+### The Four Pillars of Object-Oriented Programming (C++)
+Moving from C to C++ means shifting to the OOP paradigm, built on four foundational pillars:
+1.  **Encapsulation:** Bundling data and the methods that operate on that data into a single unit (a class), and restricting direct access to some of the object's components. This is achieved using access modifiers (`public`, `private`, `protected`). It prevents external code from arbitrarily changing internal state and breaking the object.
+2.  **Abstraction:** Hiding complex implementation details and showing only the essential features of an object. For example, you know how to use a steering wheel (the interface) without needing to understand the combustion engine underneath (the implementation).
+3.  **Inheritance:** Creating new classes based on existing classes. A `Car` class can inherit from a `Vehicle` class, gaining all its properties (`speed`, `weight`) while adding its own specific properties (`number_of_doors`). This promotes massive code reuse.
+4.  **Polymorphism:** The ability of different objects to respond to the exact same method call in their own specific way. If you have an array of different `Animal` objects and call `.makeSound()` on all of them in a loop, a `Dog` object will bark, and a `Cat` object will meow, even though the exact same function name was invoked. This is heavily implemented in C++ using `virtual` functions and v-tables (virtual method tables).

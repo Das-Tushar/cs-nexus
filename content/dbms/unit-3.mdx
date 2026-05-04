@@ -1,0 +1,156 @@
+---
+course: dbms
+unit: 3
+status: published
+---
+
+# Unit 3: Advanced SQL and Relational Operations
+
+Once you understand the basic SQL syntax for single tables, the next step is mastering how to combine, analyze, and aggregate data distributed across multiple tables. This is where SQL transitions from a simple data retrieval system into a powerful analytics engine. 
+
+## Beginner
+
+In a well-designed database, data isn't stuffed into one giant spreadsheet. You might have a `Students` table containing names, and a separate `Grades` table containing test scores. 
+
+How do you find out the grade for a specific student? You have to join the tables together!
+
+### Joins: Zipping Tables Together
+A JOIN operation is like a zipper that connects two tables based on a common thread (usually an ID number).
+*   **INNER JOIN:** This is the strictest join. It only keeps the rows that have a perfect match in *both* tables. If a student is in the system but hasn't received any grades yet, they will completely disappear from the result.
+    ```sql
+    -- Get only the students who actually have grades
+    SELECT Students.Name, Grades.Score
+    FROM Students
+    INNER JOIN Grades ON Students.ID = Grades.StudentID;
+    ```
+*   **LEFT JOIN:** This is more forgiving. It keeps *all* the students from the left table, and attaches their grades if they have them. If they don't have grades, it just puts blank spaces (called `NULL`) for the grade columns, but the student's name stays in the list.
+    ```sql
+    -- Get all students, and show their grade if they have one. 
+    -- If they don't, the Score column will just say NULL.
+    SELECT Students.Name, Grades.Score
+    FROM Students
+    LEFT JOIN Grades ON Students.ID = Grades.StudentID;
+    ```
+
+### Aggregate Functions: Doing the Math
+Imagine you want to know the average grade of the whole class, or simply how many students are enrolled. You shouldn't download all the data and calculate this yourself! The database can do it instantly.
+*   `COUNT(*)`: How many rows are there in total?
+*   `COUNT(column_name)`: How many non-NULL values are in this column?
+*   `SUM(column_name)`: Add all the numbers up.
+*   `AVG(column_name)`: What is the mathematical average?
+*   `MAX(column_name)` and `MIN(column_name)`: What are the highest and lowest values?
+
+You usually use these functions alongside the `GROUP BY` command. For example, if you say "Give me the `AVG(Score)` and `GROUP BY(Subject)`", the database will calculate a separate average for Math, Science, and History.
+
+```sql
+-- Find the average score for each subject
+SELECT Subject, AVG(Score) as Average_Score
+FROM Grades
+GROUP BY Subject;
+```
+
+### Filtering Aggregations: The HAVING Clause
+You use `WHERE` to filter normal rows. But what if you want to filter based on an aggregate function? For example, "Show me only the subjects where the average score is greater than 80". You cannot use `WHERE AVG(Score) > 80`. You must use the `HAVING` clause, which runs *after* the `GROUP BY`.
+
+```sql
+SELECT Subject, AVG(Score) as Average_Score
+FROM Grades
+GROUP BY Subject
+HAVING AVG(Score) > 80;
+```
+
+## Intermediate
+
+Mastering complex relational algebra operations translated into SQL is essential for generating reports and extracting meaningful insights from raw data.
+
+### Comprehensive Join Strategies
+*   **RIGHT JOIN:** Returns all records from the right table, and the matched records from the left table. It is the exact mirror image of a LEFT JOIN. Usually, developers prefer to just swap the table order and use a LEFT JOIN for readability.
+*   **FULL OUTER JOIN:** Returns all records when there is a match in *either* the left or right table. It combines the results of both a Left and Right Join. Unmatched rows on either side will contain NULLs.
+*   **CROSS JOIN:** Returns the Cartesian product of the two tables. If Table A has 100 rows and Table B has 100 rows, a cross join returns 10,000 rows. Use this with extreme caution on large tables, as it can easily crash a database server! It's occasionally useful for generating combinations (e.g., matching every color in a `Colors` table with every size in a `Sizes` table to generate all product variations).
+*   **SELF JOIN:** A regular join, but the table is joined with itself. This requires using table "aliases" to distinguish between the two instances of the table. It is incredibly useful for hierarchical data.
+
+```sql
+-- Self Join Example: An Employee table where some employees are managers
+-- We want to print: "[Employee Name] is managed by [Manager Name]"
+SELECT e.Name AS Employee, m.Name AS Manager
+FROM Employees e
+LEFT JOIN Employees m ON e.Manager_ID = m.ID;
+```
+
+### Subqueries (Nested Queries)
+A subquery is a query embedded within the `WHERE`, `HAVING`, or `FROM` clause of another query.
+
+*   **Scalar Subquery:** Returns a single row and a single column (a single value). It can be used anywhere a normal value can be used.
+    ```sql
+    -- Find employees who earn more than the company average
+    SELECT name, salary 
+    FROM employees 
+    WHERE salary > (SELECT AVG(salary) FROM employees);
+    ```
+*   **IN / NOT IN Subquery:** Returns a single column with multiple rows (a list of values).
+    ```sql
+    -- Find employees who work in departments located in New York
+    SELECT name 
+    FROM employees 
+    WHERE department_id IN (
+        SELECT id FROM departments WHERE location = 'New York'
+    );
+    ```
+*   **Correlated Subquery:** A subquery that references a column from the outer query. It is dependent on the outer query and must be executed repeatedly, once for *each* row evaluated by the outer query. This often leads to terrible performance and is usually rewritten as a JOIN.
+
+### Views: Virtual Tables
+A View is a virtual table based on the stored result-set of a pre-defined SQL statement. The view itself doesn't store data (unless it's a Materialized View); it simply stores the query logic.
+
+```sql
+CREATE VIEW HighPerformers AS
+SELECT name, department, salary 
+FROM employees 
+WHERE performance_rating = 'A';
+```
+*   **Simplicity:** Views hide complex joins behind a simple table interface. Users can just run `SELECT * FROM HighPerformers;`.
+*   **Security:** You can grant users access to a View without granting them access to the underlying base tables, restricting them to only see specific columns or rows. For example, a `Public_Employee_View` might exclude the `Salary` and `SSN` columns.
+
+## Advanced
+
+In large-scale systems, writing SQL that simply returns the correct answer is insufficient; you must write SQL that executes efficiently and cleanly.
+
+### Deciphering Query Execution Plans
+Before running a query, the DBMS query optimizer generates an "Execution Plan" determining the fastest physical path to fetch the data. Advanced engineers use commands like `EXPLAIN ANALYZE` (in PostgreSQL) to read these plans. The optimizer chooses between physical join algorithms:
+*   **Nested Loop Join:** The database loops through the outer table, and for each row, scans the inner table. Efficient only if the outer table is very small and the inner table has a highly selective index on the join condition. It's an $O(N \times M)$ operation.
+*   **Hash Join:** The database hashes the smaller table into memory (creating a hash table), then scans the larger table, probing the hash table for matches. Excellent for large datasets where no useful indexes exist, but requires significant RAM to build the hash table.
+*   **Merge Join:** Both tables must be sorted on the join key first. The database then zips them together in a single pass. Extremely efficient if the data is already sorted (e.g., via existing B-Tree indexes on both join columns).
+
+### Window Functions: The Next Level of Analytics
+Unlike `GROUP BY`, which collapses rows into a single aggregated result, **Window Functions** allow you to perform calculations across a set of rows related to the current row, *without* collapsing them. You retain all the original rows but append aggregated data to them.
+
+```sql
+SELECT name, salary, department,
+       -- Calculates the average salary per department, attached to every row
+       AVG(salary) OVER (PARTITION BY department) as dept_avg_salary,
+       -- Ranks employees by salary within their specific department
+       RANK() OVER (PARTITION BY department ORDER BY salary DESC) as salary_rank
+FROM employees;
+```
+This query returns every single employee, but alongside them, it calculates the average salary for their specific department and their rank within that department. Window functions replaced many complex, unreadable, and slow correlated subqueries. They are essential for data analytics, calculating running totals, moving averages, and cumulative distributions.
+
+### Common Table Expressions (CTEs)
+CTEs, defined using the `WITH` clause, allow you to create temporary result sets that can be referenced within a larger query. They are excellent for breaking down massive, unreadable nested subqueries into clean, sequential, top-to-bottom steps.
+
+```sql
+WITH RegionalSales AS (
+    -- Step 1: Calculate total sales per region
+    SELECT region, SUM(amount) as total_sales
+    FROM orders 
+    GROUP BY region
+), TopRegion AS (
+    -- Step 2: Identify the single region with the highest sales
+    SELECT region FROM RegionalSales
+    ORDER BY total_sales DESC LIMIT 1
+)
+-- Step 3: Fetch all employees who belong to that top region
+SELECT * FROM employees 
+WHERE region = (SELECT region FROM TopRegion);
+```
+CTEs significantly improve the readability and maintainability of complex SQL.
+
+**Recursive CTEs:** CTEs can also be Recursive, which is the only pure-SQL way to traverse hierarchical data or tree structures of unknown depth (like an entire organizational chart, or a threaded forum comment system). They consist of an "anchor member" (the starting point) and a "recursive member" (the step that refers back to the CTE itself) linked by a `UNION ALL`.

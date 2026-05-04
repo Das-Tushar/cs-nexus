@@ -1,0 +1,452 @@
+---
+course: c_programming
+unit: 3
+status: published
+---
+
+## Beginner
+
+Welcome, future C wizards! Today, we're diving into how we can make our programs more organized and powerful by creating our own special tools, and how we manage the memory these tools use.
+
+### User-Defined Functions: Your Custom Toolkits
+
+Imagine you're building with LEGOs. You have a big instruction manual, but sometimes you want to build a specific small part, like a car door, multiple times. Instead of writing down the steps for the car door every single time, you'd just say, "Build a car door!"
+
+In programming, these "car doors" are called **functions**. A **user-defined function** is a set of instructions *you* write to perform a specific task. You give it a name, and whenever you need that task done, you just "call" its name. This makes your main program much cleaner and easier to understand.
+
+### How Functions Handle Information: Call by Value vs. Call by Reference
+
+When you ask a function to do something, you often need to give it some information. How it handles that information is crucial:
+
+1.  **Call by Value (Giving a Copy):**
+    *   **Analogy:** You have a secret recipe. You want your friend to try making it, so you write down a *copy* of the recipe and give it to them.
+    *   **What happens:** Your friend can scribble notes, change ingredients, or even burn their copy of the recipe – but *your original recipe remains untouched*.
+    *   **In C:** The function gets a *copy* of the variable's value. Any changes inside the function won't affect the original variable outside the function.
+
+2.  **Call by Reference (Giving the Original):**
+    *   **Analogy:** You have that same secret recipe, but this time, you give your friend the *only copy* you have.
+    *   **What happens:** If your friend scribbles on it, changes ingredients, or burns it, your *original recipe is now changed or gone*.
+    *   **In C:** The function gets the *memory address* (like a house number) of the original variable. This means the function can directly go to that address and change the original variable's value.
+
+### Recursion: The Self-Referencing Loop
+
+Have you ever seen a set of Russian nesting dolls, where each doll contains a smaller version of itself? Or looked up a word in a dictionary, and its definition uses another word you then have to look up? That's the idea behind **recursion**.
+
+**Recursion** is when a function calls *itself* to solve a problem. It keeps calling itself with a slightly simpler version of the problem until it reaches a very simple case it knows how to solve directly (this is called the **base case**). Then, it uses that simple solution to build up the answer for the original, complex problem.
+
+It's like saying: "To solve this big puzzle, solve a slightly smaller version of the puzzle. To solve *that* smaller puzzle, solve an even smaller one..." until you get to a tiny puzzle you can solve instantly.
+
+### Storage Classes: Where and How Variables Live
+
+Think of your variables (like `int age;` or `char name;`) as pieces of information. **Storage classes** tell the computer two main things about these pieces of information:
+
+1.  **Where they live (Scope):** Which parts of your program can "see" and use this variable? Is it only visible inside a specific function, or everywhere?
+2.  **How long they live (Lifetime):** How long does this variable exist in the computer's memory? Does it disappear as soon as a function finishes, or does it stick around for the whole program?
+
+Let's look at the main types:
+
+*   **`auto` (Automatic):**
+    *   **Analogy:** A sticky note you use for a quick thought *inside a specific room*. When you leave the room, you throw the sticky note away.
+    *   **What it means:** This is the default for variables inside functions. They are created when the function starts, and destroyed when the function ends. They are only visible within that function.
+
+*   **`extern` (External):**
+    *   **Analogy:** A public announcement board. You're saying, "Hey everyone, there's a message (variable) posted *somewhere else* that you can all read and use!"
+    *   **What it means:** It tells the compiler that a variable is defined in *another* file or another part of the current file, and you want to use it here. It's a way to share variables across different parts of a large program.
+
+*   **`static` (Static):**
+    *   **Analogy:** A secret whiteboard *inside a specific room*. Only people in that room can see it, but whatever you write on it *stays there* even after everyone leaves and comes back later.
+    *   **What it means:**
+        *   **Inside a function:** The variable keeps its value between different calls to that function. It's still only visible inside that function, but it "remembers" its state.
+        *   **Outside a function (global):** The variable is only visible within the *current file*. Other files can't see or use it, even if they try to use `extern`. It's like a private global variable for that file.
+
+These concepts help you build more organized, efficient, and powerful C programs!
+
+## Intermediate
+
+### User-Defined Functions
+
+Functions are fundamental building blocks in C, promoting modularity, reusability, and easier debugging.
+
+**1. Function Declaration (Prototype):**
+Informs the compiler about a function's name, return type, and parameters *before* its definition or first call.
+`return_type function_name(parameter_type1 param1, parameter_type2 param2, ...);`
+Example: `int add(int a, int b);`
+
+**2. Function Definition:**
+Contains the actual code block that implements the function's logic.
+```c
+return_type function_name(parameter_type1 param1, parameter_type2 param2, ...) {
+    // Function body
+    // ...
+    return value; // if return_type is not void
+}
+```
+Example:
+```c
+int add(int a, int b) {
+    return a + b;
+}
+```
+
+**3. Function Call:**
+Invokes the function to execute its code.
+`variable = function_name(argument1, argument2, ...);`
+Example: `int sum = add(5, 3);`
+
+**Advantages:**
+*   **Modularity:** Breaks down complex problems into smaller, manageable tasks.
+*   **Reusability:** A function can be called multiple times from different parts of the program.
+*   **Abstraction:** Users only need to know *what* a function does, not *how* it does it.
+*   **Easier Debugging:** Isolating issues to specific functions is simpler.
+
+### Function Call by Value
+
+When arguments are passed by value, copies of the actual argument values are made and passed to the function's formal parameters.
+
+*   **Mechanism:** The function receives copies. Any modifications to the formal parameters inside the function do *not* affect the original actual arguments in the calling function.
+*   **Use Case:** When the function only needs to read the values and doesn't need to modify the original variables.
+
+**Example:**
+```c
+#include <stdio.h>
+
+void increment(int num) {
+    printf("Inside increment: num before increment = %d\n", num);
+    num = num + 1; // Modifies the copy
+    printf("Inside increment: num after increment = %d\n", num);
+}
+
+int main() {
+    int x = 10;
+    printf("Before function call: x = %d\n", x);
+    increment(x); // Pass a copy of x
+    printf("After function call: x = %d\n", x); // x remains unchanged
+    return 0;
+}
+```
+**Output:**
+```
+Before function call: x = 10
+Inside increment: num before increment = 10
+Inside increment: num after increment = 11
+After function call: x = 10
+```
+
+### Function Call by Reference
+
+When arguments are passed by reference, the memory addresses (pointers) of the actual arguments are passed to the function.
+
+*   **Mechanism:** The function receives pointers to the original variables. Using these pointers, the function can directly access and modify the original variables in the calling function.
+*   **Use Case:** When the function needs to modify the original variables in the calling function (e.g., swapping two numbers, populating an array).
+
+**Example:**
+```c
+#include <stdio.h>
+
+void swap(int *ptr1, int *ptr2) { // Parameters are pointers
+    printf("Inside swap: Before swap, *ptr1 = %d, *ptr2 = %d\n", *ptr1, *ptr2);
+    int temp = *ptr1; // Dereference to get value
+    *ptr1 = *ptr2;     // Modify original values
+    *ptr2 = temp;
+    printf("Inside swap: After swap, *ptr1 = %d, *ptr2 = %d\n", *ptr1, *ptr2);
+}
+
+int main() {
+    int a = 5, b = 10;
+    printf("Before function call: a = %d, b = %d\n", a, b);
+    swap(&a, &b); // Pass addresses of a and b
+    printf("After function call: a = %d, b = %d\n", a, b); // a and b are swapped
+    return 0;
+}
+```
+**Output:**
+```
+Before function call: a = 5, b = 10
+Inside swap: Before swap, *ptr1 = 5, *ptr2 = 10
+Inside swap: After swap, *ptr1 = 10, *ptr2 = 5
+After function call: a = 10, b = 5
+```
+
+### Recursion
+
+Recursion is a technique where a function calls itself directly or indirectly to solve a problem.
+
+*   **Key Components:**
+    1.  **Base Case:** A condition that stops the recursion. Without it, the function would call itself indefinitely, leading to a stack overflow.
+    2.  **Recursive Step:** The part where the function calls itself with a modified (usually smaller or simpler) input, moving closer to the base case.
+
+**Example: Factorial Calculation**
+`n! = n * (n-1)!` and `0! = 1` (base case)
+
+```c
+#include <stdio.h>
+
+long long factorial(int n) {
+    // Base case
+    if (n == 0 || n == 1) {
+        return 1;
+    }
+    // Recursive step
+    return n * factorial(n - 1);
+}
+
+int main() {
+    int num = 5;
+    printf("Factorial of %d is %lld\n", num, factorial(num)); // Output: 120
+    num = 0;
+    printf("Factorial of %d is %lld\n", num, factorial(num)); // Output: 1
+    return 0;
+}
+```
+
+**Pros and Cons of Recursion:**
+*   **Pros:** Elegant and concise for problems with recursive definitions (e.g., tree traversals, quicksort).
+*   **Cons:**
+    *   Can be less efficient than iterative solutions due to function call overhead.
+    *   Risk of **stack overflow** for deep recursion, as each recursive call adds a new stack frame.
+
+### Storage Classes
+
+Storage classes in C determine the scope, lifetime, and initial value of variables.
+
+**1. `auto` Storage Class:**
+*   **Keyword:** `auto` (default for local variables, rarely used explicitly).
+*   **Scope:** Local to the block in which it is defined.
+*   **Lifetime:** Exists only while the block is executing. It's created upon entry to the block and destroyed upon exit.
+*   **Default Value:** Garbage value (uninitialized).
+*   **Location:** Stack.
+
+**Example:**
+```c
+#include <stdio.h>
+
+void func() {
+    auto int x = 10; // 'auto' is optional here, it's default
+    int y;           // Also auto
+    printf("Inside func: x = %d, y = %d (garbage)\n", x, y);
+}
+
+int main() {
+    func();
+    // printf("%d", x); // Error: x is not visible here
+    return 0;
+}
+```
+
+**2. `extern` Storage Class:**
+*   **Keyword:** `extern`.
+*   **Scope:** Global (can be accessed from any file in the program).
+*   **Lifetime:** Until the program terminates.
+*   **Default Value:** Zero.
+*   **Location:** Data segment (initialized) or BSS segment (uninitialized).
+*   **Purpose:** Declares a variable that is defined *elsewhere* (either in the same file or another source file). It tells the compiler that the variable exists, but memory for it is allocated in another compilation unit.
+
+**Example (File 1: `main.c`)**
+```c
+#include <stdio.h>
+
+extern int globalVar; // Declaration: globalVar is defined elsewhere
+
+void func_from_another_file(); // Function also defined elsewhere
+
+int main() {
+    printf("main.c: globalVar = %d\n", globalVar); // Access globalVar
+    globalVar = 50; // Modify globalVar
+    printf("main.c: globalVar after modification = %d\n", globalVar);
+    func_from_another_file();
+    return 0;
+}
+```
+
+**Example (File 2: `another_file.c`)**
+```c
+#include <stdio.h>
+
+int globalVar = 20; // Definition: Memory allocated and initialized here
+
+void func_from_another_file() {
+    printf("another_file.c: globalVar = %d\n", globalVar); // Access globalVar
+}
+```
+To compile: `gcc main.c another_file.c -o myprogram`
+**Output:**
+```
+main.c: globalVar = 20
+main.c: globalVar after modification = 50
+another_file.c: globalVar = 50
+```
+
+**3. `static` Storage Class:**
+*   **Keyword:** `static`.
+*   **Lifetime:** Until the program terminates.
+*   **Default Value:** Zero.
+*   **Location:** Data segment (initialized) or BSS segment (uninitialized).
+
+    *   **Local `static` Variable (inside a function):**
+        *   **Scope:** Local to the block/function.
+        *   **Behavior:** Retains its value between multiple function calls. It's initialized only once, at the start of the program.
+        *   **Use Case:** Counting function calls, maintaining state within a function.
+
+        **Example:**
+        ```c
+        #include <stdio.h>
+
+        void counter() {
+            static int count = 0; // Initialized once, retains value
+            count++;
+            printf("Counter: %d\n", count);
+        }
+
+        int main() {
+            counter(); // Output: 1
+            counter(); // Output: 2
+            counter(); // Output: 3
+            return 0;
+        }
+        ```
+
+    *   **Global `static` Variable (outside all functions):**
+        *   **Scope:** File scope (visible only within the file it's defined).
+        *   **Behavior:** Prevents the variable from being accessed by `extern` declarations in other files. It provides "internal linkage."
+        *   **Use Case:** Creating variables that are global to a specific source file but hidden from other files, preventing naming conflicts.
+
+        **Example (File 1: `file1.c`)**
+        ```c
+        #include <stdio.h>
+
+        static int file_specific_var = 100; // Only visible in file1.c
+
+        void print_file1_var() {
+            printf("file1.c: file_specific_var = %d\n", file_specific_var);
+        }
+        ```
+
+        **Example (File 2: `file2.c`)**
+        ```c
+        #include <stdio.h>
+
+        // extern int file_specific_var; // This would cause a linker error!
+                                        // file_specific_var has internal linkage.
+
+        void print_file1_var(); // Declaration for function in file1.c
+
+        int main() {
+            print_file1_var(); // Calls function from file1.c
+            // printf("%d", file_specific_var); // Error: file_specific_var not visible here
+            return 0;
+        }
+        ```
+        To compile: `gcc file1.c file2.c -o myprogram`
+        **Output:**
+        ```
+        file1.c: file_specific_var = 100
+        ```
+
+### Summary of Storage Classes:
+
+| Feature         | `auto`                               | `extern`                                     | `static` (Local)                             | `static` (Global)                            |
+| :-------------- | :----------------------------------- | :------------------------------------------- | :------------------------------------------- | :------------------------------------------- |
+| **Scope**       | Local (within block/function)        | Global (across all files)                    | Local (within function)                      | File (within the defining file)              |
+| **Lifetime**    | Until block/function ends            | Until program ends                           | Until program ends (retains value)           | Until program ends                           |
+| **Default Val** | Garbage                              | Zero                                         | Zero                                         | Zero                                         |
+| **Location**    | Stack                                | Data/BSS segment                             | Data/BSS segment                             | Data/BSS segment                             |
+| **Linkage**     | None (local)                         | External                                     | None (local)                                 | Internal                                     |
+| **Keyword**     | `auto` (optional, default)           | `extern`                                     | `static`                                     | `static`                                     |
+
+## Advanced
+
+### Function Pointers: Dynamic Function Calls and Callbacks
+
+Function pointers are variables that store the memory address of a function. They allow functions to be passed as arguments to other functions, returned from functions, and stored in data structures. This enables highly flexible and dynamic program behavior.
+
+*   **Declaration:** `return_type (*pointer_name)(parameter_type1, parameter_type2, ...);`
+*   **Assignment:** `pointer_name = &function_name;` (or just `function_name` as function names decay to pointers).
+*   **Invocation:** `(*pointer_name)(arg1, arg2);` (or just `pointer_name(arg1, arg2);`).
+
+**Use Cases:**
+1.  **Callbacks:** A common pattern where a function is passed to another function to be called later.
+    *   **Example:** Event handlers (e.g., button click in a GUI), sorting algorithms (e.g., `qsort` in C's standard library takes a comparison function pointer), asynchronous operations.
+2.  **Implementing State Machines:** Each state can be represented by a function, and transitions involve calling the appropriate function pointer.
+3.  **Virtual Tables (Vtables) in C++ (and C simulations):** In C++, virtual functions are implemented using vtables, which are arrays of function pointers. In C, you can simulate this for polymorphism.
+4.  **Dynamic Function Loading:** Loading functions from shared libraries (`.so` or `.dll`) at runtime using `dlsym` (Linux) or `GetProcAddress` (Windows) returns a function pointer.
+
+**Example (Callback):**
+```c
+#include <stdio.h>
+
+// Function to be called back
+void greet(const char* name) {
+    printf("Hello, %s!\n", name);
+}
+
+// Function that takes a function pointer as an argument
+void execute_callback(void (*callback_func)(const char*), const char* data) {
+    printf("Executing callback...\n");
+    callback_func(data); // Call the function pointed to
+    printf("Callback finished.\n");
+}
+
+int main() {
+    execute_callback(greet, "Alice"); // Pass 'greet' function's address
+    return 0;
+}
+```
+
+### Recursion vs. Iteration: Performance and Stack Management
+
+While recursion offers elegance, especially for problems with inherent recursive structures, it comes with performance considerations:
+
+*   **Stack Overhead:** Each recursive call pushes a new stack frame onto the call stack, consuming memory. Deep recursion can lead to a **stack overflow** error, crashing the program. Iterative solutions typically use a constant amount of stack space.
+*   **Function Call Overhead:** Function calls involve saving registers, pushing arguments, and jumping to a new address, which is generally slower than a simple loop iteration.
+*   **Tail Recursion Optimization (TCO):** Some compilers can optimize "tail-recursive" functions. A function is tail-recursive if the recursive call is the *very last operation* performed in the function. In such cases, the compiler can transform the recursion into an iterative loop, eliminating the stack overhead. However, C compilers are *not required* to perform TCO, and many popular ones (like GCC) might not do it by default or consistently.
+
+**Example (Tail Recursive Factorial):**
+```c
+long long factorial_tail_recursive(int n, long long accumulator) {
+    if (n == 0) {
+        return accumulator;
+    }
+    return factorial_tail_recursive(n - 1, n * accumulator); // Recursive call is last operation
+}
+
+long long factorial_optimized(int n) {
+    return factorial_tail_recursive(n, 1);
+}
+```
+While this *can* be optimized, it's not guaranteed in C. For critical performance or deep recursion, iterative solutions are generally preferred in C.
+
+### Storage Classes in Production Software and Embedded Systems
+
+The choice of storage class has significant implications for memory usage, performance, and multi-file project organization.
+
+*   **`static` in Embedded Systems:**
+    *   **Memory Mapping:** `static` variables (both local and global) are allocated in the **data segment** (for initialized variables) or **BSS segment** (for uninitialized variables) of the program's memory, not on the stack. This means they persist for the entire program lifetime and are initialized only once.
+    *   **Resource Constraints:** In embedded systems with limited RAM, understanding where variables are stored is crucial. `static` variables consume memory from the data/BSS segments, which are typically fixed-size. `auto` variables consume stack space, which is also limited.
+    *   **Interrupt Service Routines (ISRs):** `static` variables are often used within ISRs to maintain state across interrupts, as `auto` variables would be re-initialized with each interrupt.
+    *   **Module Encapsulation:** Global `static` variables are vital for creating "private" data within a C module (a `.c` file). This prevents other modules from accidentally or intentionally modifying internal state, promoting better encapsulation and reducing coupling.
+
+*   **`extern` for Shared Libraries and Modules:**
+    *   **Linkage:** `extern` is the mechanism for **external linkage**. It tells the linker that a symbol (variable or function) is defined in another compilation unit (another `.c` file or a shared library).
+    *   **Shared Libraries (`.so` / `.dll`):** When building shared libraries, `extern` declarations are used to expose functions and global variables that other programs or modules can link against. The linker resolves these `extern` references at compile-time or run-time.
+    *   **Large Projects:** In large projects with many source files, `extern` is indispensable for sharing global resources and functions without redefining them in every file.
+
+*   **`register` Storage Class (Historical/Optimization Hint):**
+    *   **Purpose:** The `register` keyword is a hint to the compiler that the variable should be stored in a CPU register for faster access.
+    *   **Modern Compilers:** Modern optimizing compilers are usually much better at deciding which variables to put in registers than a programmer. Therefore, `register` is largely deprecated and often ignored by compilers. It might even prevent some optimizations if used incorrectly. You cannot take the address of a `register` variable.
+
+*   **`volatile` Keyword (Related to Storage and Memory Access):**
+    *   While not a storage class, `volatile` is often discussed alongside them, especially in embedded and concurrent programming.
+    *   **Purpose:** It tells the compiler that a variable's value can be changed by something outside the normal flow of the program (e.g., hardware, an interrupt service routine, another thread).
+    *   **Effect:** Prevents the compiler from performing optimizations that might cache the variable's value in a register or reorder memory accesses. This ensures that every read/write operation to a `volatile` variable directly accesses its memory location.
+    *   **Use Case:** Memory-mapped I/O registers, global variables shared between an ISR and main code, variables accessed by multiple threads without explicit synchronization.
+
+**Memory Layout of a C Program:**
+Understanding storage classes is tied to the memory layout of a C program:
+
+*   **Text Segment (.text):** Stores the compiled machine code of the program (functions).
+*   **Data Segment (.data):** Stores initialized global and static variables.
+*   **BSS Segment (.bss):** Stores uninitialized global and static variables (initialized to zero by the OS).
+*   **Heap:** Dynamically allocated memory (e.g., using `malloc`, `calloc`).
+*   **Stack:** Stores `auto` local variables, function parameters, and return addresses for function calls.
+
+`static` and `extern` variables reside in the data or BSS segments, giving them a lifetime for the entire program. `auto` variables reside on the stack, with a lifetime tied to their block scope. This distinction is critical for memory management and understanding program behavior in complex systems.

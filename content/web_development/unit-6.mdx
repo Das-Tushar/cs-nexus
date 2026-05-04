@@ -1,0 +1,149 @@
+---
+course: web_development
+unit: 6
+status: published
+---
+
+# Unit 6: JavaScript Document Object Model (DOM)
+
+You've learned HTML for structure, CSS for style, and JavaScript syntax for logic. But how do these three disparate technologies actually talk to each other? How does a JavaScript `if` statement change the color of an HTML `<div>`? The answer is the Document Object Model (DOM). It is the bridge between your code and the physical web page.
+
+## Beginner
+
+When a web browser loads an HTML file, it reads the text and translates it into a complex, interactive memory structure. This structure is called the DOM.
+
+### What is the DOM?
+Imagine the DOM as an enormous family tree. The entire document is the great-grandparent. The `<html>` tag is the grandparent. Inside it are two parents: `<head>` and `<body>`. Inside the `<body>` are children like `<h1>`, `<p>`, and `<div>`.
+
+JavaScript treats this entire HTML family tree as a giant Object. Every single HTML tag becomes a "node" (a sub-object) that JavaScript can select, delete, modify, or multiply.
+
+### Accessing Elements (Finding Nodes)
+Before you can change an element, you have to tell JavaScript exactly which element you want to target. The DOM provides built-in "methods" (functions attached to the global `document` object) to find elements.
+
+1.  **`getElementById()`:** The most common method. It searches the entire document for a single element with a matching ID.
+    ```html
+    <h1 id="main-title">Welcome</h1>
+    ```
+    ```javascript
+    // JS reaches into the HTML and grabs the H1 element
+    const titleElement = document.getElementById("main-title");
+    ```
+
+2.  **`getElementsByTagName()`:** Finds *all* elements of a specific type (e.g., finding all `<p>` tags). It returns a list (an HTMLCollection).
+    ```javascript
+    const allParagraphs = document.getElementsByTagName("p");
+    ```
+
+3.  **`getElementsByClassName()`:** Finds all elements sharing a specific CSS class.
+    ```javascript
+    const warningText = document.getElementsByClassName("alert-red");
+    ```
+
+## Intermediate
+
+Once you have successfully selected an HTML element and stored it in a JavaScript variable, you have god-like power over it. You can change its text, swap its image source, or rewrite its CSS instantly.
+
+### Manipulating HTML Content
+The easiest way to change what an element says is by modifying its internal properties.
+
+*   **`innerText`:** Changes the visible text inside an element.
+    ```javascript
+    const header = document.getElementById("main-title");
+    header.innerText = "The Title Has Been Changed by JS!";
+    ```
+*   **`innerHTML`:** Allows you to inject actual HTML tags into an element, not just plain text.
+    ```javascript
+    const container = document.getElementById("box");
+    container.innerHTML = "<strong>Bold Text</strong> and a <br> new line.";
+    ```
+
+### Manipulating Attributes
+You can change the attributes of HTML tags on the fly. For example, changing the `src` of an image to create a slideshow, or changing the `href` of a link.
+
+```javascript
+const profilePic = document.getElementById("user-avatar");
+// Changing the image source dynamically
+profilePic.src = "new-avatar.png"; 
+
+// Changing the alt text
+profilePic.alt = "The user's updated profile picture";
+```
+
+### Manipulating CSS Dynamically
+You don't need to write new CSS files to change styles; JavaScript can overwrite CSS directly using the `.style` property.
+
+*Note:* In CSS, properties use kebab-case (e.g., `background-color`). In JavaScript, because the hyphen is a minus sign, DOM properties use camelCase (e.g., `backgroundColor`).
+
+```javascript
+const box = document.getElementById("magic-box");
+
+// Overwriting CSS styles instantly
+box.style.backgroundColor = "blue";
+box.style.fontSize = "24px";
+box.style.display = "none"; // Hides the element completely
+```
+
+### Adding and Deleting Elements
+You aren't limited to modifying existing HTML; JavaScript can forge brand new HTML tags out of thin air and inject them into the page.
+
+```javascript
+// 1. Create a brand new <p> tag in memory
+const newParagraph = document.createElement("p");
+
+// 2. Add text to it
+newParagraph.innerText = "This paragraph was created by a machine.";
+
+// 3. Find an existing container on the page
+const article = document.getElementById("news-feed");
+
+// 4. Inject the new paragraph into the container
+article.appendChild(newParagraph);
+```
+To remove an element, you can use `.remove()`:
+```javascript
+const oldAd = document.getElementById("annoying-advertisement");
+oldAd.remove();
+```
+
+## Advanced
+
+Modern Single Page Applications (SPAs) like Facebook or Twitter are built entirely on advanced DOM manipulation. They load a single, empty HTML file, and JavaScript generates the entire UI dynamically.
+
+### Query Selectors
+While `getElementById` is fast, modern developers prefer `querySelector` because it uses standard CSS selector syntax, making it incredibly flexible.
+*   **`querySelector()`:** Returns the *first* element that matches a CSS selector.
+    ```javascript
+    // Finds the first paragraph inside a div with the class 'container'
+    const firstP = document.querySelector(".container p");
+    ```
+*   **`querySelectorAll()`:** Returns a NodeList containing *all* matching elements. You can then use a `forEach` loop to modify all of them simultaneously.
+    ```javascript
+    const allButtons = document.querySelectorAll("button.btn-primary");
+    allButtons.forEach(button => {
+        button.style.backgroundColor = "green";
+    });
+    ```
+
+### Traversing the DOM
+Sometimes you have a reference to an element, but you actually want to modify its parent or its sibling. The DOM provides properties to "walk" up and down the family tree without knowing IDs.
+*   `element.parentNode`: Targets the direct container of the element.
+*   `element.childNodes`: Targets all elements inside it.
+*   `element.nextElementSibling`: Targets the HTML tag immediately following it.
+
+```javascript
+const deleteButton = document.getElementById("btn-5");
+// The button is inside a <li>, which is the parent. We want to delete the whole <li>.
+const listItem = deleteButton.parentNode;
+listItem.remove();
+```
+
+### The Cost of DOM Manipulation (Reflow and Repaint)
+The DOM is notoriously slow. Every time you use JavaScript to change a style, add an element, or resize a box, the browser has to recalculate the mathematical positions of *every other element* on the page (a Reflow), and then redraw the pixels on the screen (a Repaint).
+
+*   **The Anti-Pattern:** Adding 1,000 items to a list by calling `appendChild()` 1,000 times inside a `for` loop. This triggers 1,000 expensive reflows, freezing the browser.
+*   **The Solution (Document Fragments):** Advanced engineers use a `DocumentFragment`. It is a lightweight, invisible version of the DOM that exists only in memory. You append all 1,000 items to the invisible fragment (which is instant because it doesn't trigger reflows). Then, you append the *entire fragment* to the real DOM in one single operation, triggering only 1 reflow.
+
+### The Virtual DOM (React, Vue, Angular)
+Because raw DOM manipulation is so slow and error-prone at scale, the industry invented frameworks like React.js. 
+
+React maintains a "Virtual DOM" (a fast JavaScript object representing the UI). When data changes, React updates the Virtual DOM instantly, compares it to the real DOM to find the exact differences (Diffing), and then surgically updates *only* the specific pixels that changed in the real DOM (Reconciliation). Understanding the raw DOM is crucial for appreciating why these modern frameworks exist and how they optimize performance.
